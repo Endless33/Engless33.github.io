@@ -1,0 +1,218 @@
+VEIL ROUTING PROTOCOL (VRP)
+JUMPING VPN
+
+PROPRIETARY RIGHTS AND RESTRICTED USE LICENSE
+
+Copyright (c) 2026 Vitalijus Riabovas.
+All Rights Reserved.
+
+SPDX-License-Identifier: LicenseRef-VRP-Proprietary
+
+1. OWNERSHIP
+
+Veil Routing Protocol (VRP), Jumping VPN, and all
+original materials contained in this repository are
+the proprietary intellectual property of their
+author and rights holder, Vitalijus Riabovas,
+except where expressly identified otherwise.
+
+All applicable intellectual property rights are
+expressly reserved.
+
+2. NO OPEN-SOURCE LICENSE
+
+This repository is not licensed as open-source
+software, free software, or public-domain material.
+
+Public accessibility does not constitute permission
+to use, reproduce, modify, distribute, implement,
+commercialize, or otherwise exploit its contents.
+
+No license is granted by implication, estoppel,
+publication, disclosure, or public availability.
+
+3. LIMITED PUBLIC ACCESS
+
+Access is permitted solely for viewing and reading
+publicly available materials, subject to applicable
+law and mandatory platform terms.
+
+Such access does not constitute authorization to
+implement, deploy, integrate, reproduce, or
+commercially exploit the protected materials.
+
+4. RESTRICTED ACTIVITIES
+
+Except where expressly authorized in writing by
+the rights holder or permitted by applicable law,
+the following activities are prohibited:
+
+- Unauthorized copying or reproduction.
+- Modification or creation of derivative works.
+- Redistribution, sublicensing, or resale.
+- Commercial deployment or integration.
+- Unauthorized implementation based on protected
+  proprietary materials.
+- Incorporation into third-party products,
+  services, platforms, or proprietary systems.
+- Unauthorized extraction of protected algorithms,
+  source code, or confidential technical materials.
+- Reverse engineering of protected software,
+  where such restriction is legally enforceable.
+- Circumvention of lawful technical access controls.
+- Unauthorized use of protected materials for
+  machine learning, artificial intelligence
+  training, or automated knowledge extraction,
+  to the extent permitted by applicable law.
+- Misrepresentation of authorship, ownership,
+  affiliation, certification, or authorization.
+
+5. PROTECTED CORE
+
+The internal implementation of VRP and Jumping VPN,
+including confidential algorithms, runtime mechanisms,
+security mechanisms, and proprietary implementation
+details, is designated as Protected Core.
+
+Publication of specifications, architectural
+principles, behavioral descriptions, validation
+results, or experimental evidence does not grant
+access to, or rights over, the Protected Core.
+
+No right to obtain, reproduce, disclose, reconstruct,
+or exploit confidential Protected Core materials
+is granted under this license.
+
+6. COMMERCIAL AND ENTERPRISE LICENSING
+
+Commercial use, enterprise integration, production
+deployment, technology transfer, sublicensing,
+and authorized access to proprietary implementation
+materials require a separate written agreement
+executed by the rights holder.
+
+No commercial rights are granted by this repository.
+
+7. EVALUATION AND RESEARCH
+
+Public documentation may be examined for informational
+purposes within the limits of applicable law.
+
+Access to separately distributed evaluation software,
+private laboratories, restricted test environments,
+or proprietary implementation materials is governed
+by their respective written authorization terms.
+
+Evaluation access does not constitute a production,
+commercial, redistribution, or implementation license.
+
+8. PATENT AND OTHER INTELLECTUAL PROPERTY RIGHTS
+
+No express or implied patent license is granted.
+
+All existing and future intellectual property rights
+held by the rights holder are reserved to the extent
+recognized by applicable law.
+
+Publication does not constitute a voluntary waiver
+of enforceable intellectual property rights.
+
+9. AUTHORSHIP AND ATTRIBUTION
+
+Vitalijus Riabovas is the original author and
+rights holder of his proprietary VRP and Jumping VPN
+materials.
+
+Copyright notices, authorship statements, ownership
+identifiers, and applicable legal notices must not
+be removed, altered, or misrepresented.
+
+10. NAMES AND BRAND IDENTIFIERS
+
+No authorization is granted to use the names
+Veil Routing Protocol, VRP, Jumping VPN, or associated
+brand identifiers in a manner that falsely implies
+ownership, endorsement, affiliation, partnership,
+certification, or commercial authorization.
+
+11. NO WARRANTY
+
+ALL MATERIALS ARE PROVIDED "AS IS" AND "AS AVAILABLE",
+WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE,
+ACCURACY, SECURITY, RELIABILITY, AND NON-INFRINGEMENT.
+
+Publication of experimental results does not
+constitute a warranty of production readiness,
+universal applicability, or guaranteed performance.
+
+12. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW,
+THE RIGHTS HOLDER SHALL NOT BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL,
+OR EXEMPLARY DAMAGES ARISING FROM ACCESS TO,
+RELIANCE ON, OR USE OF THESE MATERIALS.
+
+13. ENFORCEMENT
+
+The rights holder reserves the right to pursue
+all remedies available under applicable law,
+including injunctive relief, damages, removal
+requests, and other lawful enforcement measures
+against unauthorized use or infringement.
+
+Failure to enforce any right shall not constitute
+a waiver of that right.
+
+14. GOVERNING LAW
+
+To the extent legally permissible, this notice
+and any permissions granted under it shall be
+governed by the laws of the Republic of Lithuania
+and applicable European Union law.
+
+Mandatory statutory rights and applicable
+jurisdictional protections remain unaffected.
+
+15. MANDATORY LEGAL AND PLATFORM RIGHTS
+
+Nothing in this license shall restrict rights
+that cannot lawfully be excluded or limited.
+
+Applicable statutory exceptions and mandatory
+rights granted under GitHub's Terms of Service
+remain unaffected.
+
+Third-party materials remain subject to their
+respective licenses and ownership rights.
+
+16. SEVERABILITY
+
+If any provision is determined to be invalid or
+unenforceable, the remaining provisions shall
+continue to apply to the maximum extent permitted
+by law.
+
+17. RESERVATION OF RIGHTS
+
+All rights not expressly granted in a separate
+written agreement are reserved.
+
+No permission is granted beyond the limited
+public access expressly described herein.
+
+Rights Holder:
+Vitalijus Riabovas
+
+Official GitHub Account:
+https://github.com/Endless33
+
+VEIL ROUTING PROTOCOL (VRP)
+JUMPING VPN
+
+PROPRIETARY INTELLECTUAL PROPERTY.
+ALL RIGHTS RESERVED.
+
+END OF LICENSE
