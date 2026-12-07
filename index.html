@@ -1,1672 +1,3160 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Jumping VPN — VRP Protocol</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Jumping VPN / VRP — the network that jumps. A living protocol for secure, adaptive communication." />
-  <style>
-    :root {
-      --bg: #050505;
-      --fg: #f5f5f5;
-      --muted: #a0a0a0;
-      --accent: #8cc0c8;
-      --accent-strong: #4fd1c5;
-      --accent-purple: #b794f4;
-      --accent-pink: #f472b6;
-      --border: #262626;
-      --danger: #ff4b4b;
-      --max-width: 1040px;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 0;
-      background: radial-gradient(circle at top, #1a1a1a 0, #050505 45%, #000 100%);
-      color: var(--fg);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.6;
-      animation: vrpBreath 6s ease-in-out infinite;
-      background-size: 100%;
-    }
-
-    @keyframes vrpBreath {
-      0% { background-size: 100%; }
-      50% { background-size: 102%; }
-      100% { background-size: 100%; }
-    }
-
-    .page {
-      max-width: var(--max-width);
-      margin: 0 auto;
-      padding: 32px 16px 140px;
-    }
-
-    h1, h2, h3 {
-      font-weight: 500;
-      margin-top: 40px;
-      margin-bottom: 10px;
-    }
-
-    h2 {
-      font-size: 1.4rem;
-      border-top: 1px solid var(--border);
-      padding-top: 24px;
-      margin-top: 40px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    h2::after {
-      content: "";
-      position: absolute;
-      left: -120%;
-      top: 0;
-      width: 120%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(79,209,197,0.25), transparent);
-      animation: shine 2.8s infinite linear;
-    }
-
-    @keyframes shine {
-      0% { left: -120%; }
-      100% { left: 120%; }
-    }
-
-    h3 {
-      font-size: 1.05rem;
-      margin-top: 24px;
-    }
-
-    p { margin: 0 0 12px; }
-
-    .muted { color: var(--muted); }
-
-    .tagline {
-      font-size: 0.9rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .subtagline {
-      font-size: 1.05rem;
-      color: var(--accent);
-      margin-top: 8px;
-      margin-bottom: 24px;
-      animation: pulseSoft 3s infinite ease-in-out;
-    }
-
-    @keyframes pulseSoft {
-      0% { text-shadow: 0 0 0 rgba(79,209,197,0.0); }
-      50% { text-shadow: 0 0 12px rgba(79,209,197,0.8); }
-      100% { text-shadow: 0 0 0 rgba(79,209,197,0.0); }
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.4fr);
-      gap: 28px;
-      margin-top: 24px;
-      align-items: stretch;
-    }
-
-    @media (max-width: 900px) {
-      .hero-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .hero-left-title {
-      font-size: 2.2rem;
-      text-transform: uppercase;
-      letter-spacing: 0.18em;
-      margin-bottom: 12px;
-      animation: titleGlow 4s infinite ease-in-out;
-    }
-
-    @keyframes titleGlow {
-      0% { color: #f5f5f5; text-shadow: 0 0 0 rgba(79,209,197,0); }
-      50% { color: #e5fdfb; text-shadow: 0 0 18px rgba(79,209,197,0.9); }
-      100% { color: #f5f5f5; text-shadow: 0 0 0 rgba(79,209,197,0); }
-    }
-
-    .hero-left-title span {
-      display: block;
-    }
-
-    .hero-left-title-main {
-      font-size: 2.4rem;
-    }
-
-    .hero-highlight {
-      color: var(--accent-strong);
-    }
-
-    .hero-highlight-alt {
-      color: var(--accent-pink);
-    }
-
-    .hero-buttons {
-      margin-top: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 20px;
-      border-radius: 999px;
-      border: 1px solid var(--fg);
-      background: transparent;
-      color: var(--fg);
-      font-size: 0.9rem;
-      text-decoration: none;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: 0.25s;
-    }
-
-    .button.primary {
-      border-color: var(--accent-strong);
-      color: #000;
-      background: var(--accent-strong);
-      box-shadow: 0 0 10px rgba(79,209,197,0.7);
-    }
-
-    .button.secondary {
-      border-color: var(--border);
-      color: var(--muted);
-      background: #050505;
-    }
-
-    .button.primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 16px rgba(79,209,197,1);
-    }
-
-    .button.secondary:hover {
-      border-color: var(--accent-purple);
-      color: var(--accent-purple);
-      box-shadow: 0 0 12px rgba(183,148,244,0.9);
-      transform: translateY(-1px);
-    }
-
-    .hero-note {
-      margin-top: 14px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .hero-right {
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: radial-gradient(circle at top left, rgba(79,209,197,0.18), #050505 55%);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      animation: panelGlow 4s infinite ease-in-out;
-    }
-
-    @keyframes panelGlow {
-      0% { box-shadow: 0 0 0 rgba(79,209,197,0); }
-      50% { box-shadow: 0 0 20px rgba(79,209,197,0.7); }
-      100% { box-shadow: 0 0 0 rgba(79,209,197,0); }
-    }
-
-    .hero-right-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .hero-right-title {
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-      font-size: 0.75rem;
-    }
-
-    .hero-right-badge {
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      padding: 2px 8px;
-      font-size: 0.7rem;
-      color: var(--accent-strong);
-    }
-
-    .terminal {
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #050505;
-      padding: 10px;
-      font-family: "SF Mono", Menlo, Consolas, monospace;
-      font-size: 0.78rem;
-      height: 180px;
-      overflow: auto;
-      white-space: pre-wrap;
-    }
-
-    .terminal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .terminal-dots span {
-      display:inline-block;
-      width:8px;
-      height:8px;
-      border-radius:50%;
-      margin-right:4px;
-    }
-
-    .terminal-dots span:nth-child(1) { background:#ff5f57; }
-    .terminal-dots span:nth-child(2) { background:#febc2e; }
-    .terminal-dots span:nth-child(3) { background:#28c840; }
-
-    .hero-status-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .status-pill {
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      animation: pillPulse 3.2s infinite ease-in-out;
-    }
-
-    @keyframes pillPulse {
-      0% { border-color: var(--border); }
-      50% { border-color: var(--accent-strong); box-shadow: 0 0 12px rgba(79,209,197,0.9); }
-      100% { border-color: var(--border); box-shadow: none; }
-    }
-
-    .status-dot {
-      display:inline-block;
-      width:8px;
-      height:8px;
-      border-radius:50%;
-      margin-right:6px;
-      background:var(--accent-strong);
-    }
-
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-      margin-top: 28px;
-    }
-
-    @media (max-width: 900px) {
-      .features-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .feature-card {
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #060606;
-      padding: 14px;
-      font-size: 0.9rem;
-      transition: 0.25s;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .feature-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at top, rgba(79,209,197,0.18), transparent 55%);
-      opacity: 0;
-      transition: 0.25s;
-    }
-
-    .feature-card:hover::before {
-      opacity: 1;
-    }
-
-    .feature-title {
-      font-size: 0.95rem;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      margin-bottom: 6px;
-    }
-
-    .feature-title span {
-      color: var(--accent-strong);
-    }
-
-    .section-note {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
-    ul {
-      padding-left: 20px;
-      margin: 4px 0 12px;
-    }
-
-    footer {
-      margin-top: 60px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 20px;
-      text-align: center;
-    }
-
-    .diagram {
-      font-family: "SF Mono", Menlo, Consolas, monospace;
-      font-size:0.78rem;
-      background:#050505;
-      border:1px solid var(--border);
-      padding:10px;
-      margin-top:10px;
-      white-space:pre;
-      overflow:auto;
-      animation: diagramGlow 3.4s infinite ease-in-out;
-    }
-
-    @keyframes diagramGlow {
-      0% { box-shadow: 0 0 0 rgba(183,148,244,0); }
-      50% { box-shadow: 0 0 16px rgba(183,148,244,0.9); }
-      100% { box-shadow: 0 0 0 rgba(183,148,244,0); }
-    }
-
-    .small-label {
-      font-size:0.75rem;
-      text-transform:uppercase;
-      letter-spacing:0.16em;
-      color:var(--muted);
-    }
-
-    /* VRP POPUP CONSOLE */
-    #vrp-console-wrapper {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: none;
-    }
-
-    #vrp-console-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0,0,0,0.65);
-      backdrop-filter: blur(4px);
-    }
-
-    #vrp-console {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 520px;
-      transform: translate(-50%, -50%);
-      background: #050505;
-      border: 1px solid #333;
-      border-radius: 10px;
-      padding: 16px;
-      font-family: "SF Mono", Menlo, Consolas, monospace;
-      color: #f5f5f5;
-      animation: console-pop 0.25s ease-out;
-    }
-
-    @keyframes console-pop {
-      from { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
-      to   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-    }
-
-    .vrp-console-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.85rem;
-      color: #8cc0c8;
-    }
-
-    .vrp-console-buttons {
-      display: flex;
-      gap: 6px;
-    }
-
-    .vrp-btn {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-    }
-
-    .vrp-btn.red { background: #ff4b4b; }
-    .vrp-btn.green { background: #4fff7b; }
-    .vrp-btn.blue { background: #4fd1ff; }
-
-    #vrp-console-output {
-      background: #000;
-      border: 1px solid #333;
-      padding: 10px;
-      height: 220px;
-      overflow-y: auto;
-      font-size: 0.78rem;
-      white-space: pre-wrap;
-    }
-
-    #vrp-console-input {
-      width: 100%;
-      margin-top: 10px;
-      padding: 8px;
-      background: #111;
-      border: 1px solid #333;
-      color: #fff;
-      font-size: 0.85rem;
-    }
-
-    /* crypto support */
-    .crypto-box {
-      border: 1px solid var(--border);
-      background: linear-gradient(135deg, #0a0a0a, #111);
-      padding: 16px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      line-height: 1.5;
-      animation: cryptoGlow 3s ease-in-out infinite;
-    }
-
-    @keyframes cryptoGlow {
-      0% { box-shadow: 0 0 4px #4fd1c5; }
-      50% { box-shadow: 0 0 16px #4fd1c5; }
-      100% { box-shadow: 0 0 4px #4fd1c5; }
-    }
-
-    #support-crypto h2 {
-      color: #4fd1c5;
-      text-shadow: 0 0 10px rgba(79,209,197,0.8);
-    }
-
-    /* floating buttons */
-    #floating-buttons {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 9999;
-    }
-
-    .float-btn {
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: #050505;
-      border: 1px solid #4fd1c5;
-      color: #4fd1c5;
-      font-size: 0.8rem;
-      cursor: pointer;
-      transition: 0.25s;
-      text-align: center;
-      min-width: 120px;
-    }
-
-    .float-btn:hover {
-      background: #4fd1c5;
-      color: #000;
-      box-shadow: 0 0 14px rgba(79,209,197,1);
-      transform: translateY(-1px);
-    }
-
-    /* generic modal */
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.7);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 99999;
-    }
-
-    .modal-box {
-      background: #050505;
-      border: 1px solid #4fd1c5;
-      padding: 20px;
-      width: 460px;
-      max-width: 90vw;
-      border-radius: 12px;
-      color: #f5f5f5;
-      font-family: "SF Mono", Menlo, Consolas, monospace;
-      animation: console-pop 0.25s ease-out;
-      font-size: 0.85rem;
-      line-height: 1.5;
-    }
-
-    .modal-box h3 {
-      margin-top: 0;
-      color: #4fd1c5;
-      text-align: center;
-      margin-bottom: 10px;
-    }
-
-    .modal-close {
-      margin-top: 14px;
-      width: 100%;
-      padding: 8px;
-      background: #4fd1c5;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      color: #000;
-      font-weight: bold;
-    }
-
-    /* HEARTBEAT LINE */
-    #vrp-heartbeat {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      height: 3px;
-      width: 100%;
-      background: #4fd1c5;
-      animation: vrpPulse 1.8s infinite ease-in-out;
-      z-index: 99999;
-    }
-
-    @keyframes vrpPulse {
-      0% { opacity: 0.2; }
-      50% { opacity: 1; }
-      100% { opacity: 0.2; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#03070e">
+<meta name="description" content="Jumping VPN — Veil Routing Protocol. Explore continuity-first networking, interactive network scenarios, engineering evidence and the future of transport-independent sessions.">
+<title>Jumping VPN — VRP Continuity Experience</title>
+
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#03070e;
+  --panel:#08121e;
+  --line:#20384b;
+  --text:#edf7ff;
+  --muted:#91a9bd;
+  --cyan:#62e8ff;
+  --green:#55ffc0;
+  --purple:#ad8cff;
+  --amber:#ffc675;
+  --red:#ff667e;
+  --radius:16px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  line-height:1.65;
+  overflow-x:hidden;
+}
+button,input,select{font:inherit}
+button,a,input,select{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid var(--cyan);
+  outline-offset:4px;
+}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+[hidden]{display:none!important}
+
+#space{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:-1;
+}
+
+.container{
+  width:min(1280px,92%);
+  margin:auto;
+}
+
+header{
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(3,7,14,.93);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(20px);
+}
+
+nav{
+  min-height:72px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+
+.brand{
+  color:white;
+  font-size:23px;
+  font-weight:950;
+  letter-spacing:4px;
+  white-space:nowrap;
+}
+.brand span{color:var(--cyan)}
+
+.nav-links{
+  display:flex;
+  gap:22px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.nav-links a{
+  color:var(--muted);
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.nav-links a:hover{color:var(--cyan)}
+
+section{
+  padding:85px 0;
+  scroll-margin-top:85px;
+}
+
+.hero{
+  min-height:85vh;
+  display:flex;
+  align-items:center;
+  text-align:center;
+  position:relative;
+  background:
+    radial-gradient(ellipse at 50% 30%,rgba(27,110,150,.17),transparent 65%);
+}
+
+.eyebrow,.section-label{
+  color:var(--cyan);
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:3px;
+  text-transform:uppercase;
+}
+
+.eyebrow{
+  display:inline-block;
+  padding:10px 18px;
+  border:1px solid #31546b;
+  border-radius:30px;
+  background:#081724;
+}
+
+h1{
+  margin:28px 0 0;
+  font-size:clamp(65px,15vw,180px);
+  font-weight:950;
+  letter-spacing:clamp(2px,1vw,15px);
+  line-height:1;
+  background:linear-gradient(180deg,#fff,#a7d6ef 60%,#3f7b9b);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 0 45px rgba(98,232,255,.2));
+}
+
+.hero-name{
+  margin-top:15px;
+  color:var(--cyan);
+  font-size:clamp(13px,3vw,25px);
+  font-weight:900;
+  letter-spacing:5px;
+}
+
+.hero h2{
+  margin:35px 0 18px;
+  font-size:clamp(28px,5vw,58px);
+  line-height:1.2;
+}
+.hero h2 span{color:var(--green)}
+
+h2{
+  margin:14px 0 24px;
+  font-size:clamp(30px,5vw,52px);
+  line-height:1.15;
+  letter-spacing:-1px;
+}
+h3{margin:0 0 12px;line-height:1.4}
+p{margin:0 0 15px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.center{text-align:center}
+.green{color:var(--green)}
+.cyan{color:var(--cyan)}
+.amber{color:var(--amber)}
+.red{color:var(--red)}
+
+.lead{
+  max-width:790px;
+  margin:22px auto;
+  color:var(--muted);
+  font-size:17px;
+}
+
+.buttons{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:28px;
+}
+.hero .buttons,.center .buttons{justify-content:center}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:46px;
+  padding:13px 22px;
+  background:#0b1b2b;
+  border:1px solid #34536b;
+  border-radius:8px;
+  color:var(--text);
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+  transition:transform .2s,border-color .2s;
+}
+.btn:hover{
+  transform:translateY(-2px);
+  border-color:var(--cyan);
+  text-decoration:none;
+}
+.btn.primary{
+  color:#04121b;
+  background:var(--cyan);
+  border-color:var(--cyan);
+}
+.btn.green-btn{
+  color:#031b13;
+  background:var(--green);
+  border-color:var(--green);
+}
+.btn.danger{
+  color:var(--red);
+  border-color:#793c4b;
+}
+.btn.active{
+  color:var(--cyan);
+  border-color:var(--cyan);
+  background:#102a3c;
+}
+
+.hero-status{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:18px;
+  margin:35px auto 0;
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:1px;
+}
+.dot{
+  display:inline-block;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  margin-right:7px;
+  background:var(--green);
+  box-shadow:0 0 12px var(--green);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+  margin-top:30px;
+}
+.card{
+  position:relative;
+  min-width:0;
+  padding:26px;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:linear-gradient(145deg,#101e2c,#060d17);
+  transition:transform .25s,border-color .25s;
+}
+.card:hover{
+  transform:translateY(-4px);
+  border-color:#46758c;
+}
+.card p{color:var(--muted);font-size:14px}
+.card h3{margin-top:12px;font-size:20px}
+
+.metric{
+  color:var(--green);
+  font-size:clamp(32px,5vw,53px);
+  font-weight:950;
+  line-height:1.2;
+  margin:15px 0;
+  font-variant-numeric:tabular-nums;
+}
+
+.boundary{
+  padding:20px 24px;
+  margin-top:25px;
+  border:1px solid #34566d;
+  border-left:3px solid var(--cyan);
+  border-radius:9px;
+  background:#091521;
+  color:var(--muted);
+  font-size:13px;
+}
+.boundary strong{color:var(--cyan)}
+.boundary p:last-child{margin-bottom:0}
+
+/* CONTINUITY LABORATORY */
+
+.lab{
+  border:1px solid #31566d;
+  border-radius:20px;
+  background:#050d17;
+  overflow:hidden;
+  box-shadow:0 0 80px rgba(98,232,255,.06);
+}
+
+.lab:fullscreen{
+  overflow:auto;
+  background:var(--bg);
+  border-radius:0;
+}
+
+.lab-header{
+  padding:20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:14px;
+  border-bottom:1px solid var(--line);
+  background:#0b1725;
+}
+
+.lab-header strong{
+  color:var(--cyan);
+  letter-spacing:2px;
+  font-size:13px;
+}
+
+.lab-toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.lab-toolbar .btn{
+  padding:8px 13px;
+  min-height:38px;
+}
+
+.lab-layout{
+  display:grid;
+  grid-template-columns:290px minmax(0,1fr);
+}
+
+.controls{
+  padding:22px;
+  background:#08121e;
+  border-right:1px solid var(--line);
+}
+
+.control{
+  margin-bottom:23px;
+}
+.control label{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:8px;
+}
+.control output{
+  color:var(--cyan);
+  font-family:Consolas,monospace;
+  font-weight:bold;
+}
+
+input[type=range]{
+  width:100%;
+  accent-color:var(--cyan);
+  cursor:pointer;
+}
+
+select{
+  width:100%;
+  padding:12px;
+  background:#050d17;
+  color:var(--text);
+  border:1px solid #31536a;
+  border-radius:7px;
+}
+
+.control-buttons{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:9px;
+}
+.control-buttons .btn{width:100%}
+
+.lab-main{min-width:0}
+
+.visual{
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at center,#102b3c 0%,#050d17 60%);
+}
+#network{
+  display:block;
+  width:100%;
+  height:clamp(320px,44vw,520px);
+}
+.visual-tag{
+  position:absolute;
+  top:16px;
+  left:16px;
+  color:var(--muted);
+  font:10px Consolas,monospace;
+  letter-spacing:1px;
+  pointer-events:none;
+}
+
+.telemetry{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;
+  background:var(--line);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+.telemetry-cell{
+  padding:18px 12px;
+  min-width:0;
+  background:#091420;
+}
+.telemetry-cell span{
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+.telemetry-cell strong{
+  display:block;
+  margin-top:6px;
+  color:var(--cyan);
+  font:900 19px Consolas,monospace;
+  overflow-wrap:anywhere;
+}
+
+.identity-panel{
+  padding:20px;
+  background:#081521;
+  border-bottom:1px solid var(--line);
+}
+.identity-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.identity-item{
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#050d16;
+}
+.identity-item span{
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:1px;
+}
+.identity-item strong{
+  display:block;
+  color:var(--green);
+  margin-top:7px;
+  font-family:Consolas,monospace;
+  overflow-wrap:anywhere;
+}
+
+.terminal{
+  padding:20px;
+  background:#02070c;
+}
+.terminal-title{
+  color:var(--cyan);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:2px;
+  margin-bottom:12px;
+}
+#event-log{
+  height:180px;
+  overflow:auto;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  color:#9ed7d0;
+  font:11px/1.9 Consolas,"Courier New",monospace;
+  margin:0;
+}
+
+.timeline{
+  display:flex;
+  align-items:stretch;
+  overflow-x:auto;
+  gap:12px;
+  padding:20px;
+  border-top:1px solid var(--line);
+  background:#08121d;
+}
+.timeline-item{
+  flex:0 0 130px;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  color:var(--muted);
+  font-size:10px;
+}
+.timeline-item strong{
+  display:block;
+  color:var(--cyan);
+  margin-bottom:5px;
+}
+
+/* EVIDENCE AND DEVELOPMENT */
+
+.status-label{
+  display:inline-block;
+  padding:5px 9px;
+  border:1px solid #285a49;
+  border-radius:5px;
+  color:var(--green);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+.status-label.pending{
+  color:var(--amber);
+  border-color:#655031;
+}
+.status-label.future{
+  color:var(--purple);
+  border-color:#50436f;
+}
+
+.roadmap{
+  position:relative;
+  margin-top:40px;
+  padding-left:28px;
+  border-left:1px solid #36576c;
+}
+.roadmap-item{
+  position:relative;
+  margin-bottom:18px;
+  padding:24px;
+  background:linear-gradient(130deg,#0d1b29,#07101a);
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+.roadmap-item::before{
+  content:"";
+  position:absolute;
+  left:-35px;
+  top:30px;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:var(--bg);
+  border:2px solid var(--cyan);
+}
+.roadmap-item.current{
+  border-color:#9c7846;
+}
+.roadmap-item.current::before{
+  background:var(--amber);
+  border-color:var(--amber);
+  box-shadow:0 0 18px var(--amber);
+}
+.roadmap-item h3{margin:12px 0}
+.roadmap-item p{color:var(--muted);font-size:14px}
+
+.resource{
+  display:flex;
+  flex-direction:column;
+}
+.resource a{
+  margin-top:auto;
+  padding-top:14px;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.5px;
+}
+.resource-icon{
+  width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
+  border:1px solid #31536a;
+  border-radius:10px;
+  background:#071624;
+  color:var(--cyan);
+  font:900 12px Consolas,monospace;
+}
+
+/* ENGINEERING HORIZON */
+
+.horizon{
+  padding:45px 30px;
+  border:1px solid #31536a;
+  border-radius:20px;
+  background:
+    radial-gradient(ellipse at 50% 0%,#19384d,transparent 70%),
+    #07111c;
+  text-align:center;
+}
+.countdown{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  max-width:700px;
+  margin:30px auto;
+}
+.timebox{
+  padding:20px 8px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#040b13;
+}
+.timebox strong{
+  display:block;
+  color:var(--cyan);
+  font:900 clamp(28px,5vw,55px) Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+}
+.timebox span{
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:2px;
+}
+
+.author-panel{
+  padding:40px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:linear-gradient(135deg,#102438,#060d17);
+}
+
+footer{
+  padding:65px 0 40px;
+  border-top:1px solid var(--line);
+  text-align:center;
+}
+footer p{color:var(--muted);font-size:12px}
+footer .brand{font-size:35px}
+
+@media(max-width:950px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lab-layout{grid-template-columns:230px minmax(0,1fr)}
+  .telemetry{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  header{position:relative}
+  nav{gap:15px}
+  .brand{font-size:18px}
+  .nav-links{gap:14px}
+  section{padding:50px 0;scroll-margin-top:10px}
+  .hero{min-height:75vh}
+  .grid,.lab-layout{grid-template-columns:1fr}
+  .controls{
+    border-right:0;
+    border-bottom:1px solid var(--line);
+  }
+  .control-buttons{grid-template-columns:1fr 1fr}
+  .control-buttons .btn{font-size:10px;padding:10px 6px}
+  .identity-grid{grid-template-columns:1fr}
+  .countdown{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .author-panel,.horizon{padding:25px 18px}
+  .card:hover,.btn:hover{transform:none}
+  .hero-name{letter-spacing:3px}
+  .hero-status{gap:10px}
+  #network{height:350px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{
+    animation:none!important;
+    transition:none!important;
+  }
+}
+</style>
 </head>
 
 <body>
-  <div class="page">
 
-    <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
-      <div><span class="hero-highlight">JUMPING VPN</span></div>
-      <div><span class="hero-highlight-alt">VRP PROTOCOL ACTIVE</span></div>
-    </div>
+<canvas id="space" aria-hidden="true"></canvas>
 
-    <header>
-      <div class="tagline">INDEPENDENT PROTOCOL ORGANISM</div>
-      <div class="subtagline">Stop using static VPNs. Let the <span class="hero-highlight">network jump</span>.</div>
+<header>
+<div class="container">
+<nav aria-label="Main navigation">
+<a class="brand" href="#top">VRP<span>.</span></a>
+<div class="nav-links">
+<a href="#lab">Laboratory</a>
+<a href="#evidence">Evidence</a>
+<a href="#architecture">Principles</a>
+<a href="#roadmap">Horizon</a>
+<a href="#resources">Research</a>
+<a href="#author">Architect</a>
+<a href="https://tally.so/r/ZjQLN0"
+target="_blank" rel="noopener noreferrer">Apply ↗</a>
+</div>
+</nav>
+</div>
+</header>
 
-      <div class="hero-grid">
-        <div>
-          <div class="hero-left-title">
-            <span>THE <span class="hero-highlight">NETWORK</span></span>
-            <span class="hero-left-title-main">THAT <span class="hero-highlight-alt">JUMPS</span></span>
-          </div>
-          <p>
-            Jumping VPN uses <span class="hero-highlight">behavioral routing</span> and
-            <span class="hero-highlight-alt">adaptive transport</span> to mutate your connection path
-            like a living organism. Routes shift, keys rotate, behavior adapts — under observation.
-          </p>
-          <p class="muted">
-            Not a static tunnel. Not a commodity VPN. <span class="hero-highlight">A protocol that behaves.</span>
-          </p>
+<main>
 
-          <div class="hero-buttons">
-            <button class="button primary" id="start-jumping">Start Jumping</button>
-            <button class="button secondary" id="open-dev-console">Dev Console</button>
-            <button class="button secondary" id="open-vrp-console" style="margin-left:4px;">VRP Command Console</button>
-          </div>
+<section class="hero" id="top">
+<div class="container">
 
-          <div class="hero-note">
-            No real traffic is generated here. This surface is a conceptual interface for the VRP organism.
-          </div>
-        </div>
+<div class="eyebrow">
+Independent Protocol Engineering
+</div>
 
-        <div class="hero-right" id="dev-console-panel">
-          <div class="hero-right-header">
-            <div class="hero-right-title">VRP DEV CONSOLE // AI LINKED</div>
-            <div class="hero-right-badge">LOCAL SIMULATION</div>
-          </div>
+<h1>VRP</h1>
 
-          <div class="terminal-header">
-            <div>console.vrp</div>
-            <div class="terminal-dots"><span></span><span></span><span></span></div>
-          </div>
-          <div class="terminal" id="console">
-> USER: Hello, can you please change my IP address?
-> VRP: Command received. Processing...
-          </div>
+<div class="hero-name">
+VEIL ROUTING PROTOCOL
+</div>
 
-          <div class="hero-status-row" style="margin-top:8px;">
-            <div class="status-pill"><span class="status-dot"></span>VRP core: <span class="hero-highlight">online</span></div>
-            <div class="status-pill">Behavior: <span id="behavior-status">idle</span></div>
-            <div class="status-pill">Transport: <span id="transport-status">adaptive</span></div>
-          </div>
-        </div>
-      </div>
+<h2>
+SESSION ≠ TRANSPORT<br>
+<span>CONTINUITY FIRST.</span>
+</h2>
 
-      <div class="features-grid">
-        <div class="feature-card">
-          <div class="feature-title"><span>Mutating</span> Encryption</div>
-          <p>
-            Keys rotate with every session and behavioral event. The sealing layer is designed
-            to minimize static exposure and maximize entropy over time.
-          </p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-title"><span>Biological</span> Routing</div>
-          <p>
-            The network is treated as a swarm. Paths appear, disappear, and reconfigure based on
-            behavior, not just static rules.
-          </p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-title"><span>Adaptive</span> Jumps</div>
-          <p>
-            The protocol is designed to anticipate change — rotating transports, adjusting pulse,
-            and reacting to observation.
-          </p>
-        </div>
-      </div>
+<p class="lead">
+What if a network failure did not have to define the lifetime
+of a logical session?
+</p>
 
-      <div class="section-note">
-        This interface is a conceptual surface. The real protocol lives in code, behavior, and time.
-      </div>
-    </header>
+<p class="lead">
+Jumping VPN is an independent research and engineering project
+exploring transport-independent session identity, controlled
+recovery, explicit authority and resilient communication.
+</p>
 
-    <section id="demo">
-      <h2>VRP demo surface</h2>
-      <p>
-        The demo below simulates how VRP behaves: handshake, sealing, behavior, transport, and mutation.
-        No packets are sent — this is a local behavioral sketch.
-      </p>
+<div class="buttons">
+<a class="btn primary" href="#lab">Enter Continuity Laboratory</a>
+<a class="btn" href="#evidence">Explore Engineering Evidence</a>
+<a class="btn green-btn"
+href="https://tally.so/r/ZjQLN0"
+target="_blank" rel="noopener noreferrer">
+Request Private Evaluation ↗
+</a>
+</div>
 
-      <div style="margin-top:14px; display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1.6fr); gap:18px;">
-        <div>
-          <div class="small-label">Core flow</div>
-          <div class="diagram">
-   +---------------+
-   |   Handshake   |  X25519
-   +-------+-------+
-           |
-   +-------v-------+
-   |    Sealing    |  ChaCha20-Poly1305
-   +-------+-------+
-           |
-   +-------v-------+
-   |   Behavior    |  pulse . rotation . mutation
-   +-------+-------+
-           |
-   +-------v-------+
-   |   Transport   |  UDP . TCP . QUIC (future)
-   +---------------+
-          </div>
-        </div>
-        <div>
-          <div class="small-label">Conceptual config</div>
-          <div class="diagram" id="config-demo">
-[vrp]
-server     = 203.0.113.10
-port       = 443
-transport  = adaptive
-behavior   = organism
-log_level  = minimal
-          </div>
-        </div>
-      </div>
-    </section>
+<div class="hero-status">
+<span><i class="dot"></i>ACTIVE DEVELOPMENT</span>
+<span>PUBLIC RESEARCH</span>
+<span>PROTECTED IMPLEMENTATION</span>
+</div>
 
-    <section id="vrp-dashboard">
-      <h2>VRP live dashboard</h2>
-      <p class="muted">Local simulation of nodes, entropy and packet flow. No real traffic.</p>
+<p class="small muted" style="margin-top:28px">
+Designed and developed by Vitalijus Riabovas.
+</p>
 
-      <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:14px;">
-        <div class="feature-card">
-          <div class="feature-title"><span>Node</span> Map</div>
-          <div class="diagram" id="vrp-node-map">
-[vrp] node-map initializing...
-          </div>
-        </div>
+</div>
+</section>
 
-        <div class="feature-card">
-          <div class="feature-title"><span>Entropy</span> Meter</div>
-          <div class="diagram" id="vrp-entropy">
-Entropy: #######..... 72%
-State:   stable
-          </div>
-        </div>
+<section id="lab">
+<div class="container">
 
-        <div class="feature-card">
-          <div class="feature-title"><span>Packet</span> Visualizer</div>
-          <div class="diagram" id="vrp-packets">
-[vrp] packets:
-|..............................|
-          </div>
-        </div>
-      </div>
-    </section>
+<div class="section-label">01 / Interactive Experience</div>
+<h2>Break the network.<br>Explore the session.</h2>
 
-    <section id="vrp-behavior">
-      <h2>Behavior engine sketch</h2>
-      <p class="muted">Symbolic view of pulse, rotation and observers.</p>
+<p class="muted">
+Change network conditions, replace paths, introduce temporary
+blackouts and explore the distinction between connectivity
+and logical session identity.
+</p>
 
-      <div class="diagram" id="vrp-behavior-diagram">
-[vrp] behavior:
-pulse:     ..........
-rotation:  idle
-observers: 0
-      </div>
-    </section>
+<div class="boundary">
+<strong>PUBLIC CONCEPTUAL LABORATORY</strong>
+<p>
+This browser model is educational and independent of the protected
+VRP runtime. Its events and counters are synthetic.
+It does not execute VRP, generate protocol traffic or establish
+real-world continuity, security or performance claims.
+</p>
+</div>
 
-    <section id="roadmap">
-      <h2>Roadmap</h2>
+<div class="lab" id="laboratory" style="margin-top:28px">
 
-      <h3>Phase 1 — Core Architecture (Completed / In Progress)</h3>
-      <ul>
-        <li>X25519 handshake</li>
-        <li>AEAD (ChaCha20-Poly1305) sealing</li>
-        <li>Session lifecycle</li>
-        <li>Transport abstraction</li>
-        <li>Minimal client prototype</li>
-        <li>Mutation Log established</li>
-        <li>Visual language established</li>
-        <li>Observer map established</li>
-      </ul>
+<div class="lab-header">
+<div>
+<strong>VRP // CONTINUITY REACTOR</strong>
+<div class="small muted">Interactive conceptual model</div>
+</div>
 
-      <h3>Phase 2 — Behavioral Layer</h3>
-      <ul>
-        <li>Pulse mechanism</li>
-        <li>Rotation logic</li>
-        <li>Adaptive transport switching</li>
-        <li>Connection heuristics</li>
-        <li>Error-resilience model</li>
-        <li>Minimal, privacy-preserving logging framework</li>
-      </ul>
+<div class="lab-toolbar">
+<button class="btn" id="audio-toggle" aria-pressed="false">
+Sound: Off
+</button>
+<button class="btn" id="pause-toggle" aria-pressed="false">
+Pause
+</button>
+<button class="btn" id="fullscreen">Fullscreen</button>
+</div>
+</div>
 
-      <h3>Phase 3 — Data Channel</h3>
-      <ul>
-        <li>Encrypted data tunnel</li>
-        <li>Multiplexing</li>
-        <li>Frame format</li>
-        <li>Packet scheduler</li>
-        <li>Congestion hints</li>
-        <li>Stateless recovery</li>
-      </ul>
+<div class="lab-layout">
 
-      <h3>Phase 4 — Server Architecture</h3>
-      <ul>
-        <li>Minimal server daemon</li>
-        <li>Session registry</li>
-        <li>Key rotation</li>
-        <li>Transport negotiation</li>
-        <li>Multi-node awareness (future clustering)</li>
-      </ul>
+<aside class="controls">
 
-      <h3>Phase 5 — Security Hardening</h3>
-      <ul>
-        <li>Replay protection</li>
-        <li>Timing-side-channel mitigation</li>
-        <li>Key-material lifecycle</li>
-        <li>Zero-trust integration hooks</li>
-      </ul>
+<div class="section-label" style="margin-bottom:22px">
+Network Environment
+</div>
 
-      <h3>Phase 6 — Public-Facing Layer</h3>
-      <ul>
-        <li>Minimal website</li>
-        <li>Whitepaper v1</li>
-        <li>Demo video</li>
-        <li>Controlled GitHub surface</li>
-        <li>Documentation portal</li>
-      </ul>
+<div class="control">
+<label for="loss">
+Packet loss
+<output id="loss-value">0%</output>
+</label>
+<input id="loss" type="range" min="0" max="100" value="0">
+</div>
 
-      <h3>Phase 7 — Expansion</h3>
-      <ul>
-        <li>Mobile client</li>
-        <li>Desktop client</li>
-        <li>Multi-transport engine</li>
-        <li>Experimental PQC handshake</li>
-        <li>Experimental satellite-latency mode</li>
-      </ul>
-    </section>
+<div class="control">
+<label for="latency">
+Model latency
+<output id="latency-value">40 ms</output>
+</label>
+<input id="latency" type="range" min="10" max="1500" step="10" value="40">
+</div>
 
-    <section id="entities">
-      <h2>Entities</h2>
-      <p class="muted">Symbolic representations of the protocol’s internal logic.</p>
-      <ul>
-        <li><strong>The Watcher</strong> — vigilance, perimeter, awareness.</li>
-        <li><strong>The Pulse Engine</strong> — behavior, rotation, adaptation.</li>
-        <li><strong>The Curiosity Node</strong> — evolution, learning, emergence.</li>
-      </ul>
-      <p class="section-note">
-        These entities appear across the visual language of Jumping VPN 2.0 and act as anchors for how the protocol is perceived.
-      </p>
-    </section>
+<div class="control">
+<label for="jitter">
+Model jitter
+<output id="jitter-value">0 ms</output>
+</label>
+<input id="jitter" type="range" min="0" max="500" step="10" value="0">
+</div>
 
-    <section id="observers">
-      <h2>Observer map</h2>
-      <p class="muted">A symbolic list of domains watching the protocol.</p>
-      <ul>
-        <li>Wayne P — early observer, consistent presence.</li>
-        <li>Cynthia — quiet orbit, long-term attention.</li>
-        <li>OptiSol — structured curiosity from the outside.</li>
-        <li>Security engineers and protocol designers.</li>
-        <li>Cloud-native and infra architects.</li>
-        <li>Those who watch silently and never like.</li>
-      </ul>
-    </section>
+<div class="control">
+<label for="blackout-duration">
+Blackout duration
+<output id="blackout-value">10 s</output>
+</label>
+<input id="blackout-duration" type="range" min="1" max="60" value="10">
+</div>
 
-    <section id="support">
-      <h2>Support the project</h2>
-      <p>
-        VRP / Jumping VPN is an independent, self-funded research project.
-        If you want to support the evolution of the protocol, you can contribute via PayPal:
-      </p>
-      <p style="font-size:1.1rem;"><strong>jumpingvpn@yahoo.com</strong></p>
-      <p class="muted">Thank you to everyone who supports the work and follows the protocol’s development.</p>
-    </section>
+<div class="control">
+<label for="rate">
+Model message rate
+<output id="rate-value">5/s</output>
+</label>
+<input id="rate" type="range" min="1" max="20" value="5">
+</div>
 
-    <section id="support-crypto">
-      <h2>Support the Protocol (Crypto)</h2>
-      <p class="muted">
-        Jumping VPN and VRP are self-funded experimental projects.<br>
-        If you want to support the movement, you may contribute any amount via crypto.
-      </p>
+<div class="control">
+<label for="volume">
+Ambient volume
+<output id="volume-value">25%</output>
+</label>
+<input id="volume" type="range" min="0" max="100" value="25">
+</div>
 
-      <p>
-        Every <span class="hero-highlight">satoshi</span> strengthens the signal.<br>
-        Every <span class="hero-highlight-alt">ether</span> fuels the evolution.
-      </p>
+<div class="control">
+<label for="preset">Environment preset</label>
+<select id="preset">
+<option value="custom">Custom environment</option>
+<option value="fiber">Stable fiber</option>
+<option value="mobile">Mobile network</option>
+<option value="satellite">Satellite-like latency</option>
+<option value="unstable">Unstable connectivity</option>
+<option value="severe">Severe packet loss</option>
+</select>
+</div>
 
-      <div class="crypto-box">
-        <div><strong>BTC:</strong> bc1qafvdlevfeld4zvmqhvalwqdcc7jag2xanecfwx</div>
-        <div><strong>ETH:</strong> 0x3b51AaF84F958e082b90639bd7728544234Ff7c9</div>
-        <div><strong>LTC:</strong> ltc1qden05pz46cwtk022y9cqhzzfkj2ssgq42ldmys</div>
-      </div>
-    </section>
+<div class="control-buttons">
+<button class="btn primary" id="migrate">Replace Path</button>
+<button class="btn danger" id="blackout">Trigger Blackout</button>
+<button class="btn" id="restore">Restore Connectivity</button>
+<button class="btn" id="replay">Model Replay Attempt</button>
+<button class="btn" id="authority">Model Stale Authority</button>
+<button class="btn" id="new-session">New Logical Session</button>
+<button class="btn" id="auto-run" aria-pressed="false">Auto Scenario</button>
+<button class="btn" id="reset">Reset Laboratory</button>
+</div>
 
-    <section id="contact">
-      <h2>Contact</h2>
-      <p>For collaboration, research inquiries, or early support:</p>
-      <p><strong>jumpingvpn@yahoo.com</strong></p>
-    </section>
+</aside>
 
-    <footer>
-      © VRP Protocol / Jumping VPN — Independent research project. 2027 — all rights reserved.
-    </footer>
-  </div>
+<div class="lab-main">
 
-  <div id="vrp-console-wrapper">
-    <div id="vrp-console-overlay"></div>
+<div class="visual">
+<canvas id="network" role="img"
+aria-label="Conceptual network with a central logical session and replaceable transport paths"></canvas>
+<div class="visual-tag">SYNTHETIC MODEL / NOT LIVE TELEMETRY</div>
+</div>
 
-    <div id="vrp-console">
-      <div class="vrp-console-header">
-        <span>VRP COMMAND CONSOLE</span>
-        <div class="vrp-console-buttons">
-          <div class="vrp-btn red"></div>
-          <div class="vrp-btn green"></div>
-          <div class="vrp-btn blue"></div>
-        </div>
-      </div>
+<div class="telemetry">
 
-      <div id="vrp-console-output">
-[vrp] console ready. type "help" for commands.
-      </div>
+<div class="telemetry-cell">
+<span>MODEL SENT</span>
+<strong id="sent">0</strong>
+</div>
 
-      <input id="vrp-console-input" placeholder="vrp> enter command..." autocomplete="off" />
-    </div>
-  </div>
+<div class="telemetry-cell">
+<span>MODEL DELIVERED</span>
+<strong id="delivered">0</strong>
+</div>
 
-  <div id="floating-buttons">
-    <button class="float-btn" id="btn-contract">Contract</button>
-    <button class="float-btn" id="btn-author">Author</button>
-    <button class="float-btn" id="btn-protocol">Protocol</button>
-    <button class="float-btn" id="btn-thanks">Thanks</button>
-  </div>
+<div class="telemetry-cell">
+<span>MODEL DROPPED</span>
+<strong id="dropped">0</strong>
+</div>
 
-  <div class="modal" id="thanks-modal">
-    <div class="modal-box">
-      <h3>Gratitude Log</h3>
-      <div>
-        [vrp] observers acknowledged:<br>
-        - Wayne P — early signal, consistent presence.<br>
-        - Cynthia — quiet observer, steady orbit.<br>
-        - OptiSol — structured curiosity, external lens.<br>
-        - silent watchers — those who never comment, never like, but always return.<br><br>
-        Every view, every saved link, every private share<br>
-        becomes part of the organism's memory.
-      </div>
-      <button class="modal-close" data-close="thanks-modal">Close</button>
-    </div>
-  </div>
+<div class="telemetry-cell">
+<span>MODEL IN FLIGHT</span>
+<strong id="inflight">0</strong>
+</div>
 
-  <div class="modal" id="contract-modal">
-    <div class="modal-box">
-      <h3>Contract</h3>
-      <div>
-        This is not a SaaS product. Not a subscription. Not a marketing funnel.<br><br>
-        VRP / Jumping VPN is an independent protocol organism under active research.<br>
-        Any future contracts will be:<br>
-        - minimal,<br>
-        - explicit,<br>
-        - protocol-first,<br>
-        - and negotiated directly with the architect.<br><br>
-        Until then, this surface is a conceptual preview — not a legal offer.
-      </div>
-      <button class="modal-close" data-close="contract-modal">Close</button>
-    </div>
-  </div>
+<div class="telemetry-cell">
+<span>PATH CHANGES</span>
+<strong id="migrations">0</strong>
+</div>
 
-  <div class="modal" id="author-modal">
-    <div class="modal-box">
-      <h3>Author</h3>
-      <div>
-        Name: <strong>Vitalijus Riabovas</strong><br>
-        Role: Architect of VRP / Jumping VPN.<br><br>
-        Focus:<br>
-        - protocol design,<br>
-        - behavioral routing,<br>
-        - privacy infrastructure,<br>
-        - narrative and visual architecture.<br><br>
-        Identity:<br>
-        - not "just a developer",<br>
-        - not a generic VPN founder,<br>
-        - but an architect building a living protocol organism.<br><br>
-        Every surface — code, visuals, wording — is treated as part of the legend.
-      </div>
-      <button class="modal-close" data-close="author-modal">Close</button>
-    </div>
-  </div>
+<div class="telemetry-cell">
+<span>MODELED REJECTIONS</span>
+<strong id="rejected">0</strong>
+</div>
 
-  <div class="modal" id="protocol-modal">
-    <div class="modal-box">
-      <h3>What is VRP?</h3>
-      <div style="max-height:260px; overflow:auto;">
-        VRP (Variable Routing Protocol) is a behavioral communication organism.<br><br>
-        It treats routing, encryption and transport not as static configuration,
-        but as a living system that reacts to observation, pressure and time.<br><br>
-        Core ideas:<br>
-        - Handshake: ephemeral X25519 keys, minimal exposure.<br>
-        - Sealing: AEAD (ChaCha20-Poly1305) as the sealing layer.<br>
-        - Behavior: pulse, rotation, mutation — the protocol "moves".<br>
-        - Transport: adaptive, not married to a single tunnel.<br><br>
-        VRP is not "a VPN provider". It is a protocol that can be embedded,
-        extended and evolved. The public surface you see here is intentionally
-        minimal and cinematic — the real organism lives in private repos,
-        mutation logs, and the behavior of those who interact with it.<br><br>
-        The goal is simple: make surveillance and static assumptions expensive,
-        confusing and fragile — while keeping the protocol itself precise,
-        documented and architected for long-term evolution.
-      </div>
-      <button class="modal-close" data-close="protocol-modal">Close</button>
-    </div>
-  </div>
+<div class="telemetry-cell">
+<span>CONNECTIVITY</span>
+<strong id="connectivity">ONLINE</strong>
+</div>
 
-  <div id="vrp-heartbeat"></div>
+<div class="telemetry-cell">
+<span>BLACKOUT REMAINING</span>
+<strong id="blackout-left">0 s</strong>
+</div>
 
-  <script>
-    (function() {
-      var consoleEl = document.getElementById("console");
-      var behaviorEl = document.getElementById("behavior-status");
-      var transportEl = document.getElementById("transport-status");
-      var startBtn = document.getElementById("start-jumping");
-      var devBtn = document.getElementById("open-dev-console");
+</div>
 
-      if (!consoleEl || !behaviorEl || !transportEl || !startBtn || !devBtn) return;
+<div class="identity-panel">
 
-      var running = false;
-      var step = 0;
-      var intervalId = null;
+<div class="identity-grid">
 
-      var lines = [
-        "> VRP: Initializing behavioral core...",
-        "> VRP: Generating ephemeral X25519 keys...",
-        "> VRP: Sealing context: ChaCha20-Poly1305 ready.",
-        "> VRP: Session lifecycle started.",
-        "> VRP: Behavior engine online. Pulse: stable.",
-        "> VRP: Transport mode: adaptive.",
-        "> VRP: Observers detected. Adjusting pattern...",
-        "> VRP: Jump: route A -> route B.",
-        "> VRP: Jump: route B -> route C.",
-        "> VRP: Mutation 006 - demo surface attached.",
-        "> VRP: Status: stable under observation.",
-        "> VRP: Note: this is a local simulation only."
-      ];
+<div class="identity-item">
+<span>ILLUSTRATIVE SESSION REFERENCE</span>
+<strong id="session-reference">MODEL-0001</strong>
+</div>
 
-      function appendLine(text) {
-        consoleEl.textContent += "\n" + text;
-        consoleEl.scrollTop = consoleEl.scrollHeight;
+<div class="identity-item">
+<span>ACTIVE MODEL PATH</span>
+<strong id="active-path">PATH A</strong>
+</div>
+
+<div class="identity-item">
+<span>IDENTITY REPRESENTATION</span>
+<strong id="identity-state">INITIAL</strong>
+</div>
+
+<div class="identity-item">
+<span>ACTUAL VRP RUNTIME VERDICT</span>
+<strong class="amber" style="color:var(--amber)">
+NOT MEASURED
+</strong>
+</div>
+
+</div>
+
+<p class="small muted" style="margin-top:14px">
+The reference above belongs only to this browser model.
+Keeping it unchanged is an illustration, not independent
+evidence of real session continuity.
+</p>
+
+</div>
+
+<div class="terminal">
+<div class="terminal-title">
+MODEL EVENT STREAM
+</div>
+<pre id="event-log" tabindex="0"></pre>
+</div>
+
+<div class="timeline" id="timeline"
+aria-label="Recent conceptual scenario events"></div>
+
+</div>
+</div>
+
+<div style="padding:20px;border-top:1px solid var(--line)">
+<div class="buttons" style="margin-top:0">
+<button class="btn" id="export-model">
+Export Model Report
+</button>
+<button class="btn" id="clear-log">
+Clear Display Log
+</button>
+</div>
+<p class="small muted" style="margin-top:12px">
+Exported JSON contains synthetic browser-model observations only.
+It is not a VRP qualification report.
+</p>
+</div>
+
+</div>
+
+</div>
+</section>
+
+<section id="evidence">
+<div class="container">
+
+<div class="section-label">02 / Engineering Evidence</div>
+
+<h2>Real engineering.<br>Defined evidence boundaries.</h2>
+
+<p class="muted">
+Selected development results reported through December 6, 2026.
+These measurements belong to different controlled experiments
+and are not a single release qualification.
+</p>
+
+<div class="grid">
+
+<article class="card">
+<span class="status-label">Scoped result</span>
+<div class="metric">120/120</div>
+<h3>Sustained Native Delivery</h3>
+<p>
+Exact application payload acceptance during a 120-second
+controlled Linux loopback experiment.
+</p>
+<p class="small">
+No missing, duplicate or incorrect acceptances observed
+within the tested window. No blackout in this experiment.
+</p>
+</article>
+
+<article class="card">
+<span class="status-label">Scoped result</span>
+<div class="metric">22/22</div>
+<h3>Native UDP Delivery</h3>
+<p>
+Successful application deliveries before and after supported
+protocol rotation in controlled Windows experiments.
+</p>
+<p class="small">
+Fixed endpoints. Protocol rotation is not proof of
+transport replacement.
+</p>
+</article>
+
+<article class="card">
+<span class="status-label">Scoped result</span>
+<div class="metric">11/11</div>
+<h3>Protocol Rotation</h3>
+<p>
+Successful rotations within the corresponding qualified
+UDP application-delivery fixture.
+</p>
+<p class="small">
+Logical lifetime observation remained stable within
+the tested fixture.
+</p>
+</article>
+
+<article class="card">
+<span class="status-label">Scoped result</span>
+<div class="metric">11/11</div>
+<h3>Invalid Input Rejection</h3>
+<p>
+Empty-input rejection validated during the corresponding
+rotation experiment.
+</p>
+<p class="small">
+Not a claim of exhaustive malformed-input resistance.
+</p>
+</article>
+
+<article class="card">
+<span class="status-label">Selected stress runs</span>
+<div class="metric">3,725</div>
+<h3>Successful Test Executions</h3>
+<p>
+Reported across selected Linux and Windows stress campaigns,
+including repeated standard and race-enabled executions.
+</p>
+<p class="small">
+Execution count, not unique test count.
+Different development baselines.
+</p>
+</article>
+
+<article class="card">
+<span class="status-label">Selected race runs</span>
+<div class="metric">2,725</div>
+<h3>Race-Enabled Executions</h3>
+<p>
+Successful selected race-enabled test executions across
+the corresponding stress campaigns.
+</p>
+<p class="small">
+No race warnings reported in those runs.
+This does not establish absence of all concurrency defects.
+</p>
+</article>
+
+<article class="card">
+<span class="status-label">Integrity checked</span>
+<div class="metric">105/105</div>
+<h3>Evidence Manifest Entries</h3>
+<p>
+SHA-256 verification of manifest entries across seven
+selected Windows evidence packages.
+</p>
+<p class="small">
+Hash verification establishes file integrity,
+not independent runtime correctness.
+</p>
+</article>
+
+<article class="card">
+<span class="status-label">Native execution</span>
+<div class="metric">2 OS</div>
+<h3>Linux &amp; Windows</h3>
+<p>
+Selected native engineering experiments executed on
+Oracle Linux and Windows.
+</p>
+<p class="small">
+Not a claim of production client availability
+or complete cross-platform qualification.
+</p>
+</article>
+
+<article class="card">
+<span class="status-label pending">Open milestone</span>
+<div class="metric amber" style="color:var(--amber)">NEXT</div>
+<h3>End-to-End Continuity</h3>
+<p>
+Independent verification of original logical session identity
+and fresh application delivery across actual stack-bound
+transport replacement and real network blackout.
+</p>
+<p class="small">
+Full qualification remains incomplete.
+</p>
+</article>
+
+</div>
+
+<div class="boundary">
+<strong>ENGINEERING TRANSPARENCY</strong>
+<p>
+Selected successful experiments do not establish complete
+protocol correctness, production readiness, independent
+session continuity or security certification.
+The current integration and end-to-end qualification
+milestones remain open.
+</p>
+<p>
+Public review begins with the
+<a href="https://github.com/Endless33/Veil-Routing-Protocol"
+target="_blank" rel="noopener noreferrer">
+VRP engineering repository</a>
+and the
+<a href="https://github.com/Endless33/vrp-validation-kit"
+target="_blank" rel="noopener noreferrer">
+external validation kit</a>.
+</p>
+</div>
+
+</div>
+</section>
+
+<section id="architecture">
+<div class="container">
+
+<div class="section-label">03 / Architectural Principles</div>
+<h2>Identity beyond connectivity.</h2>
+
+<p class="muted">
+The following principles describe the declared public architecture
+and its engineering requirements, not protected implementation.
+</p>
+
+<div class="grid">
+
+<article class="card">
+<div class="section-label">01 / Continuity</div>
+<h3>SESSION ≠ TRANSPORT</h3>
+<p>
+A logical session must not be defined solely by a socket,
+network endpoint or transport connection.
+</p>
+<a href="https://github.com/Endless33/VRP-specification"
+target="_blank" rel="noopener noreferrer">
+Explore the specification →
+</a>
+</article>
+
+<article class="card">
+<div class="section-label">02 / Authority</div>
+<h3>CONNECTIVITY ≠ AUTHORITY</h3>
+<p>
+Restored connectivity must not automatically grant
+permission to modify authoritative session state.
+</p>
+</article>
+
+<article class="card">
+<div class="section-label">03 / Security</div>
+<h3>Replay Containment</h3>
+<p>
+Replayed and stale operations must not cause
+unauthorized canonical state changes.
+</p>
+</article>
+
+<article class="card">
+<div class="section-label">04 / Recovery</div>
+<h3>Failure Is an Event</h3>
+<p>
+Transport failure and logical session termination
+are distinct engineering concerns.
+</p>
+</article>
+
+<article class="card">
+<div class="section-label">05 / Integrity</div>
+<h3>Canonical State</h3>
+<p>
+Rejected operations must not silently rewrite
+authoritative session history.
+</p>
+</article>
+
+<article class="card">
+<div class="section-label">06 / Verification</div>
+<h3>Evidence Before Claims</h3>
+<p>
+Every engineering conclusion requires a defined scope,
+reproducible observations and explicit limitations.
+</p>
+<a href="https://github.com/Endless33/vrp-validation-kit"
+target="_blank" rel="noopener noreferrer">
+Explore external validation →
+</a>
+</article>
+
+</div>
+</div>
+</section>
+
+<section id="applications">
+<div class="container">
+
+<div class="section-label">04 / Research Directions</div>
+<h2>Where continuity could matter.</h2>
+
+<p class="muted">
+Potential evaluation domains. No production deployment,
+customer relationship or sector certification is implied.
+</p>
+
+<div class="grid">
+
+<article class="card">
+<div class="resource-icon">OT</div>
+<h3>Industrial Infrastructure</h3>
+<p>
+Resilient communication across changing industrial
+network conditions and operational interruptions.
+</p>
+</article>
+
+<article class="card">
+<div class="resource-icon">FIN</div>
+<h3>Financial Systems</h3>
+<p>
+Research into session integrity during connectivity
+disruption and distributed transaction workflows.
+</p>
+</article>
+
+<article class="card">
+<div class="resource-icon">SAT</div>
+<h3>Satellite Communications</h3>
+<p>
+Evaluation under long latency, intermittent availability
+and changing communication paths.
+</p>
+</article>
+
+<article class="card">
+<div class="resource-icon">5G</div>
+<h3>Mobile &amp; Telecom</h3>
+<p>
+Session behavior during network transitions,
+endpoint changes and heterogeneous connectivity.
+</p>
+</article>
+
+<article class="card">
+<div class="resource-icon">MED</div>
+<h3>Healthcare Infrastructure</h3>
+<p>
+Research into resilient communication for systems
+where interruptions may have operational consequences.
+</p>
+</article>
+
+<article class="card">
+<div class="resource-icon">HA</div>
+<h3>Distributed Systems</h3>
+<p>
+Continuity, authority integrity and controlled recovery
+across unreliable infrastructure.
+</p>
+</article>
+
+</div>
+</div>
+</section>
+
+<section id="roadmap">
+<div class="container">
+
+<div class="section-label">05 / Development Horizon</div>
+<h2>The next engineering frontier.</h2>
+
+<p class="muted">
+A qualification-driven roadmap. Milestones are advanced
+by evidence, not by predetermined release dates.
+</p>
+
+<div class="roadmap">
+
+<article class="roadmap-item">
+<span class="status-label">Selected tests completed</span>
+<h3>01 — Component &amp; Runtime Foundation</h3>
+<p>
+Native application delivery, protocol rotation,
+selected security regressions, lifecycle observations
+and evidence integrity verification.
+</p>
+</article>
+
+<article class="roadmap-item current">
+<span class="status-label pending">Current engineering priority</span>
+<h3>02 — Stack-Bound Transport Integration</h3>
+<p>
+Qualify actual transport replacement within the serving
+runtime while preserving admission and authority requirements.
+</p>
+</article>
+
+<article class="roadmap-item">
+<span class="status-label pending">Qualification pending</span>
+<h3>03 — Independent Logical Session Identity</h3>
+<p>
+Establish independent observations that distinguish
+the original logical session from a replacement session.
+</p>
+</article>
+
+<article class="roadmap-item">
+<span class="status-label pending">Qualification pending</span>
+<h3>04 — Real Network Blackout &amp; Recovery</h3>
+<p>
+Demonstrate actual network interruption, replacement connectivity
+and fresh application delivery with independently qualified
+identity and authority observations.
+</p>
+</article>
+
+<article class="roadmap-item">
+<span class="status-label future">Planned</span>
+<h3>05 — Compound Network Conditions</h3>
+<p>
+NAT rebinding, endpoint churn, packet loss, jitter,
+reordering, extended blackouts and concurrent fault conditions.
+</p>
+</article>
+
+<article class="roadmap-item">
+<span class="status-label future">Coming soon · subject to qualification</span>
+<h3>06 — Native Evaluation Experience</h3>
+<p>
+Planned Windows and Linux evaluation builds, controlled
+black-box experiments and reproducible evidence packages.
+Distribution depends on qualification and IP review.
+</p>
+</article>
+
+<article class="roadmap-item">
+<span class="status-label future">Planned</span>
+<h3>07 — Independent External Evaluation</h3>
+<p>
+Authorized researchers and engineering teams assess
+observable behavior within a defined evaluation scope.
+</p>
+</article>
+
+<article class="roadmap-item">
+<span class="status-label future">Future milestone</span>
+<h3>08 — Release Qualification</h3>
+<p>
+Security, operational stability, reproducibility,
+integration readiness and independently reviewed limitations.
+</p>
+</article>
+
+</div>
+</div>
+</section>
+
+<section id="resources">
+<div class="container">
+
+<div class="section-label">06 / Research Archive</div>
+<h2>Explore the engineering.</h2>
+
+<p class="muted">
+Public documentation, architectural principles,
+validation resources and project information.
+</p>
+
+<div class="grid">
+
+<article class="card resource">
+<div class="resource-icon">VRP</div>
+<h3>Veil Routing Protocol</h3>
+<p>
+The main public engineering archive, documentation,
+validation material and project authorship record.
+</p>
+<a href="https://github.com/Endless33/Veil-Routing-Protocol"
+target="_blank" rel="noopener noreferrer">
+OPEN ENGINEERING ARCHIVE ↗
+</a>
+</article>
+
+<article class="card resource">
+<div class="resource-icon">SPEC</div>
+<h3>VRP Specification</h3>
+<p>
+Public architecture, declared invariants,
+continuity principles and engineering rationale.
+</p>
+<a href="https://github.com/Endless33/VRP-specification"
+target="_blank" rel="noopener noreferrer">
+READ SPECIFICATION ↗
+</a>
+</article>
+
+<article class="card resource">
+<div class="resource-icon">TEST</div>
+<h3>External Validation Kit</h3>
+<p>
+Public validation scenarios, acceptance criteria
+and evidence verification resources.
+</p>
+<a href="https://github.com/Endless33/vrp-validation-kit"
+target="_blank" rel="noopener noreferrer">
+EXPLORE VALIDATION ↗
+</a>
+</article>
+
+<article class="card resource">
+<div class="resource-icon">DEMO</div>
+<h3>VRP Public Demo</h3>
+<p>
+Public demonstration and integration resources.
+Review each experiment within its documented scope.
+</p>
+<a href="https://github.com/Endless33/vrp-public-demo"
+target="_blank" rel="noopener noreferrer">
+OPEN PUBLIC DEMO ↗
+</a>
+</article>
+
+<article class="card resource">
+<div class="resource-icon">API</div>
+<h3>Runtime Boundary Preview</h3>
+<p>
+Public integration boundary.
+The protected runtime remains confidential.
+</p>
+<a href="https://github.com/Endless33/vrp-runtime-boundary-preview"
+target="_blank" rel="noopener noreferrer">
+EXPLORE PUBLIC INTERFACE ↗
+</a>
+</article>
+
+<article class="card resource">
+<div class="resource-icon">ENT</div>
+<h3>Enterprise Engineering Portal</h3>
+<p>
+Published commercial milestones, selective pilot access
+and engineering evaluation information.
+</p>
+<a href="https://endless33.github.io/vrp-countdown/vrp-countdown/final-public-window.html"
+target="_blank" rel="noopener noreferrer">
+OPEN ENTERPRISE PORTAL ↗
+</a>
+</article>
+
+<article class="card resource">
+<div class="resource-icon">IN</div>
+<h3>Private Engineering Group</h3>
+<p>
+Selected engineering updates, aggregated measurements,
+development milestones and current limitations.
+Membership by invitation or personal approval.
+</p>
+<a href="https://www.linkedin.com/groups/40627538"
+target="_blank" rel="noopener noreferrer">
+REQUEST GROUP ACCESS ↗
+</a>
+</article>
+
+<article class="card resource">
+<div class="resource-icon">TG</div>
+<h3>Jumping VPN Channel</h3>
+<p>
+Project announcements and development updates.
+</p>
+<a href="https://t.me/JumpingVPN"
+target="_blank" rel="noopener noreferrer">
+OPEN TELEGRAM CHANNEL ↗
+</a>
+</article>
+
+<article class="card resource">
+<div class="resource-icon">R&amp;D</div>
+<h3>Private Engineering Evaluation</h3>
+<p>
+Submit a non-sensitive description of your engineering
+objectives for selective technical review.
+</p>
+<a href="https://tally.so/r/ZjQLN0"
+target="_blank" rel="noopener noreferrer">
+OPEN OFFICIAL APPLICATION ↗
+</a>
+</article>
+
+</div>
+</div>
+</section>
+
+<section id="enterprise">
+<div class="container">
+
+<div class="horizon">
+
+<div class="section-label">07 / Commercial Horizon</div>
+<h2>Selective Enterprise Evaluation.</h2>
+
+<p class="muted">
+Published limited-scope pilot entry schedule.
+Access, scope and contractual terms require separate agreement.
+</p>
+
+<div class="small muted">CURRENT PUBLISHED WINDOW</div>
+
+<div id="commercial-price" class="metric">
+—
+</div>
+
+<p id="commercial-period" class="muted"></p>
+
+<div class="countdown" role="timer"
+aria-label="Time until the next published commercial milestone">
+
+<div class="timebox">
+<strong id="days">000</strong>
+<span>DAYS</span>
+</div>
+
+<div class="timebox">
+<strong id="hours">00</strong>
+<span>HOURS</span>
+</div>
+
+<div class="timebox">
+<strong id="minutes">00</strong>
+<span>MINUTES</span>
+</div>
+
+<div class="timebox">
+<strong id="seconds">00</strong>
+<span>SECONDS</span>
+</div>
+
+</div>
+
+<p id="commercial-next" class="amber"></p>
+
+<div class="buttons">
+<a class="btn green-btn"
+href="https://tally.so/r/ZjQLN0"
+target="_blank" rel="noopener noreferrer">
+Request Evaluation ↗
+</a>
+
+<a class="btn"
+href="https://endless33.github.io/vrp-countdown/vrp-countdown/final-public-window.html"
+target="_blank" rel="noopener noreferrer">
+Full Commercial Schedule ↗
+</a>
+</div>
+
+<p class="small muted" style="margin-top:22px">
+Browser-clock countdown. UTC milestones.
+Informational display only.
+Application submission does not guarantee admission,
+reserve capacity or lock pricing.
+</p>
+
+</div>
+</div>
+</section>
+
+<section id="author">
+<div class="container">
+
+<div class="author-panel">
+
+<div class="section-label">08 / Independent Engineering</div>
+
+<h2>One architect.<br>A long-term engineering mission.</h2>
+
+<h3>Vitalijus Riabovas</h3>
+
+<p class="cyan">
+Creator &amp; Architect — VRP / Jumping VPN
+</p>
+
+<p class="muted">
+Independent protocol and systems engineering focused on
+transport-independent sessions, distributed runtimes,
+security invariants, failure recovery and reproducible
+engineering validation.
+</p>
+
+<p>
+VRP is an independently developed research and engineering
+project built around a central architectural question:
+can logical session identity remain independent of
+the availability of its transport?
+</p>
+
+<p>
+The objective is not simply to reconnect.
+The objective is to preserve what matters beyond the connection.
+</p>
+
+<div class="buttons">
+<a class="btn"
+href="mailto:jumpingvpn@proton.me">
+Contact the Architect
+</a>
+
+<a class="btn"
+href="https://github.com/Endless33"
+target="_blank" rel="noopener noreferrer">
+GitHub Profile ↗
+</a>
+
+<a class="btn primary"
+href="https://www.linkedin.com/groups/40627538"
+target="_blank" rel="noopener noreferrer">
+Private Engineering Group ↗
+</a>
+</div>
+
+</div>
+</div>
+</section>
+
+</main>
+
+<footer>
+<div class="container">
+
+<div class="brand">VRP<span>.</span></div>
+
+<p style="letter-spacing:3px;margin-top:12px">
+VEIL ROUTING PROTOCOL
+</p>
+
+<h2 style="font-size:clamp(24px,4vw,40px)">
+SESSION ≠ TRANSPORT
+</h2>
+
+<p class="green" style="color:var(--green);font-weight:900">
+CONTINUITY FIRST.
+</p>
+
+<p>
+Failure is an event.<br>
+It should never define the session.
+</p>
+
+<p>
+Public architecture · Protected implementation<br>
+Engineering over marketing · Evidence before claims
+</p>
+
+<p>
+<a href="mailto:jumpingvpn@proton.me">
+jumpingvpn@proton.me
+</a>
+</p>
+
+<p>
+This website does not operate a VPN service or execute
+the protected VRP runtime.
+The interactive laboratory uses synthetic local observations.
+</p>
+
+<p>
+No visitor profiling, analytics scripts or persistent
+visitor identifiers are implemented by this page.
+External websites have their own privacy policies.
+</p>
+
+<p>
+© <span id="year">2026</span> Vitalijus Riabovas.
+VRP / Jumping VPN. All rights reserved.
+</p>
+
+</div>
+</footer>
+
+<script>
+"use strict";
+
+/*
+==================================================
+VRP CONTINUITY EXPERIENCE
+
+PUBLIC EDUCATIONAL BROWSER MODEL ONLY.
+
+No protected protocol implementation.
+No runtime integration.
+No real protocol traffic.
+No credentials.
+No visitor tracking.
+No external JavaScript dependencies.
+
+Synthetic model observations must never be treated
+as VRP runtime qualification evidence.
+==================================================
+*/
+
+const $ = id => document.getElementById(id);
+const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
+
+const reducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+);
+
+function write(id,value){
+  const element=$(id);
+  if(element && element.textContent!==String(value)){
+    element.textContent=String(value);
+  }
+}
+
+function utcTime(){
+  return new Date().toISOString().slice(11,19);
+}
+
+/* ==============================================
+   ORIGINAL SYNTHESIZED AMBIENT SOUND
+   Explicit user activation only.
+   ============================================== */
+
+let audioContext=null;
+let masterGain=null;
+let ambientNodes=[];
+let soundEnabled=false;
+let audioStarting=false;
+
+function audioVolume(){
+  return Number($("volume").value)/100;
+}
+
+function applyVolume(){
+  if(!masterGain||!audioContext)return;
+
+  const target=soundEnabled&&!document.hidden
+    ? audioVolume()*.24
+    : 0;
+
+  masterGain.gain.setTargetAtTime(
+    target,audioContext.currentTime,.08
+  );
+}
+
+function soundUI(){
+  $("audio-toggle").setAttribute(
+    "aria-pressed",String(soundEnabled)
+  );
+
+  $("audio-toggle").classList.toggle(
+    "active",soundEnabled
+  );
+
+  write("audio-toggle",
+    soundEnabled?"Sound: On":"Sound: Off"
+  );
+}
+
+async function toggleAudio(){
+
+  if(audioStarting)return;
+
+  if(soundEnabled){
+    soundEnabled=false;
+    applyVolume();
+    soundUI();
+    return;
+  }
+
+  audioStarting=true;
+
+  try{
+    const AudioClass=window.AudioContext||
+      window.webkitAudioContext;
+
+    if(!AudioClass)throw new Error("Audio unavailable");
+
+    if(!audioContext){
+
+      audioContext=new AudioClass();
+      masterGain=audioContext.createGain();
+      masterGain.gain.value=0;
+
+      const compressor=audioContext.createDynamicsCompressor();
+
+      masterGain.connect(compressor);
+      compressor.connect(audioContext.destination);
+
+      const frequencies=[55,82.5,110,164.8];
+
+      frequencies.forEach((frequency,index)=>{
+
+        const oscillator=audioContext.createOscillator();
+        const gain=audioContext.createGain();
+        const modulation=audioContext.createOscillator();
+        const modulationGain=audioContext.createGain();
+
+        oscillator.type="sine";
+        oscillator.frequency.value=frequency;
+
+        gain.gain.value=.045/(index+1);
+
+        modulation.frequency.value=.07+index*.025;
+        modulationGain.gain.value=.015/(index+1);
+
+        modulation.connect(modulationGain);
+        modulationGain.connect(gain.gain);
+
+        oscillator.connect(gain);
+        gain.connect(masterGain);
+
+        oscillator.start();
+        modulation.start();
+
+        ambientNodes.push(
+          oscillator,gain,modulation,modulationGain
+        );
+      });
+    }
+
+    await audioContext.resume();
+
+    if(audioContext.state!=="running"){
+      throw new Error("Audio not running");
+    }
+
+    soundEnabled=true;
+    applyVolume();
+    soundUI();
+    playTone(440,660,.35);
+
+  }catch(error){
+
+    soundEnabled=false;
+    soundUI();
+    write("audio-toggle","Audio unavailable");
+
+  }finally{
+    audioStarting=false;
+  }
+}
+
+function playTone(start,end,duration){
+
+  if(!soundEnabled||!audioContext||
+     audioContext.state!=="running"||
+     document.hidden)return;
+
+  const now=audioContext.currentTime;
+
+  const oscillator=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+
+  oscillator.type="sine";
+
+  oscillator.frequency.setValueAtTime(start,now);
+  oscillator.frequency.exponentialRampToValueAtTime(
+    end,now+duration
+  );
+
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.exponentialRampToValueAtTime(.12,now+.025);
+  gain.gain.exponentialRampToValueAtTime(
+    .0001,now+duration
+  );
+
+  oscillator.connect(gain);
+  gain.connect(masterGain);
+
+  oscillator.start(now);
+  oscillator.stop(now+duration+.01);
+
+  oscillator.onended=()=>{
+    oscillator.disconnect();
+    gain.disconnect();
+  };
+}
+
+$("audio-toggle").addEventListener("click",toggleAudio);
+
+/* ==============================================
+   CONCEPTUAL LABORATORY STATE
+   Not a protocol implementation.
+   ============================================== */
+
+const PATHS=["A","B","C","D"];
+
+const LIMITS=Object.freeze({
+  events:200,
+  timeline:12,
+  particles:120,
+  pending:256
+});
+
+let sessionSerial=1;
+let eventSequence=0;
+let eventHistory=[];
+let timelineHistory=[];
+let particles=[];
+let pending=[];
+
+let state;
+
+function newModelState(){
+  return {
+    session:"MODEL-"+String(sessionSerial).padStart(4,"0"),
+    path:0,
+    online:true,
+    blackoutUntil:0,
+    sent:0,
+    delivered:0,
+    dropped:0,
+    migrations:0,
+    rejected:0,
+    elapsed:0,
+    paused:false,
+    automatic:false,
+    identityState:"INITIAL"
+  };
+}
+
+state=newModelState();
+
+let nextMessageAt=0;
+let nextAutomaticAt=0;
+let automaticStep=0;
+
+function addEvent(type,detail){
+
+  const entry={
+    sequence:++eventSequence,
+    utc:new Date().toISOString(),
+    modelElapsedMs:Math.round(state.elapsed),
+    type,
+    detail,
+    session:state.session,
+    path:PATHS[state.path]
+  };
+
+  eventHistory.push(entry);
+
+  if(eventHistory.length>LIMITS.events){
+    eventHistory.shift();
+  }
+
+  renderLog();
+
+  if(type!=="MESSAGE"){
+    timelineHistory.push(entry);
+
+    if(timelineHistory.length>LIMITS.timeline){
+      timelineHistory.shift();
+    }
+
+    renderTimeline();
+  }
+}
+
+function renderLog(){
+
+  const lines=eventHistory.map(event=>
+    "["+event.utc.slice(11,19)+"] "+
+    event.type+" | "+event.detail
+  );
+
+  $("event-log").textContent=lines.join("\n");
+  $("event-log").scrollTop=$("event-log").scrollHeight;
+}
+
+function renderTimeline(){
+
+  const timeline=$("timeline");
+  timeline.replaceChildren();
+
+  timelineHistory.forEach(event=>{
+
+    const item=document.createElement("div");
+    item.className="timeline-item";
+
+    const title=document.createElement("strong");
+    title.textContent=event.type;
+
+    const time=document.createElement("span");
+    time.textContent=event.utc.slice(11,19)+" UTC";
+
+    const detail=document.createElement("div");
+    detail.textContent=event.detail;
+
+    item.append(title,time,detail);
+    timeline.append(item);
+  });
+
+  timeline.scrollLeft=timeline.scrollWidth;
+}
+
+function readControls(){
+  return {
+    loss:Number($("loss").value),
+    latency:Number($("latency").value),
+    jitter:Number($("jitter").value),
+    blackout:Number($("blackout-duration").value),
+    rate:Number($("rate").value)
+  };
+}
+
+function flushPending(){
+
+  const count=pending.length;
+
+  state.dropped+=count;
+  pending=[];
+  particles=[];
+
+  return count;
+}
+
+function migrate(){
+
+  if(!state.online){
+    addEvent("PATH CHANGE",
+      "Unavailable during model blackout");
+    return;
+  }
+
+  const previous=PATHS[state.path];
+  const discarded=flushPending();
+
+  state.path=(state.path+1)%PATHS.length;
+  state.migrations++;
+  state.identityState="SAME MODEL REFERENCE";
+
+  addEvent("PATH CHANGE",
+    previous+" → "+PATHS[state.path]+
+    " | discarded in flight: "+discarded
+  );
+
+  playTone(260,620,.28);
+  updateUI();
+}
+
+function blackout(){
+
+  if(!state.online)return;
+
+  const duration=readControls().blackout;
+  const discarded=flushPending();
+
+  state.online=false;
+  state.blackoutUntil=state.elapsed+duration*1000;
+  state.identityState="MODEL RETAINED";
+
+  addEvent("BLACKOUT",
+    "All model paths unavailable for "+duration+
+    " s | discarded in flight: "+discarded
+  );
+
+  playTone(220,70,.6);
+  updateUI();
+}
+
+function restore(){
+
+  if(state.online)return;
+
+  state.online=true;
+  state.blackoutUntil=0;
+  state.path=(state.path+1)%PATHS.length;
+  state.migrations++;
+  state.identityState="SAME MODEL REFERENCE";
+
+  addEvent("RECOVERY",
+    "Model connectivity restored on path "+
+    PATHS[state.path]
+  );
+
+  playTone(180,720,.55);
+  updateUI();
+}
+
+function replay(){
+
+  state.rejected++;
+
+  addEvent("REPLAY",
+    "Illustrated rejection requirement; no runtime executed"
+  );
+
+  playTone(330,120,.2);
+  updateUI();
+}
+
+function authority(){
+
+  state.rejected++;
+
+  addEvent("AUTHORITY",
+    "Illustrated stale-operation rejection requirement"
+  );
+
+  playTone(290,90,.25);
+  updateUI();
+}
+
+function newSession(){
+
+  const discarded=flushPending();
+  const previous=state.session;
+
+  sessionSerial++;
+
+  state.session="MODEL-"+
+    String(sessionSerial).padStart(4,"0");
+
+  state.identityState="NEW MODEL REFERENCE";
+
+  addEvent("NEW SESSION",
+    previous+" → "+state.session+
+    " | discarded in flight: "+discarded
+  );
+
+  playTone(220,880,.4);
+  updateUI();
+}
+
+function sendModelMessage(){
+
+  const controls=readControls();
+
+  state.sent++;
+
+  if(!state.online||
+     Math.random()*100<controls.loss||
+     pending.length>=LIMITS.pending){
+
+    state.dropped++;
+    return;
+  }
+
+  const jitter=(Math.random()*2-1)*controls.jitter;
+
+  const delay=Math.max(
+    10,controls.latency+jitter
+  );
+
+  const message={
+    created:state.elapsed,
+    due:state.elapsed+delay,
+    session:state.session,
+    path:state.path
+  };
+
+  pending.push(message);
+
+  if(particles.length<LIMITS.particles){
+    particles.push({
+      created:state.elapsed,
+      duration:Math.max(300,delay),
+      path:state.path
+    });
+  }
+}
+
+function completeMessages(){
+
+  const remaining=[];
+
+  for(const message of pending){
+
+    if(message.due>state.elapsed){
+      remaining.push(message);
+      continue;
+    }
+
+    if(state.online&&
+       message.session===state.session&&
+       message.path===state.path){
+
+      state.delivered++;
+
+    }else{
+      state.dropped++;
+    }
+  }
+
+  pending=remaining;
+}
+
+function setPaused(value){
+
+  state.paused=value;
+
+  $("pause-toggle").setAttribute(
+    "aria-pressed",String(value)
+  );
+
+  write("pause-toggle",value?"Resume":"Pause");
+
+  addEvent(value?"PAUSE":"RESUME",
+    value?"Model clock paused":"Model clock resumed"
+  );
+
+  updateUI();
+}
+
+function setAutomatic(value){
+
+  state.automatic=value;
+
+  $("auto-run").setAttribute(
+    "aria-pressed",String(value)
+  );
+
+  $("auto-run").classList.toggle("active",value);
+
+  write("auto-run",
+    value?"Stop Auto Scenario":"Auto Scenario"
+  );
+
+  if(value){
+    automaticStep=0;
+    nextAutomaticAt=state.elapsed+2500;
+  }
+
+  addEvent("AUTOMATION",
+    value?"Conceptual scenario started":
+    "Conceptual scenario stopped"
+  );
+}
+
+function runAutomatic(){
+
+  if(!state.automatic||
+     state.elapsed<nextAutomaticAt)return;
+
+  if(!state.online)return;
+
+  const steps=[
+    migrate,
+    replay,
+    authority,
+    blackout,
+    migrate,
+    ()=>{
+      applyPreset("satellite");
+      addEvent("ENVIRONMENT",
+        "Satellite-like model preset selected");
+    },
+    migrate,
+    ()=>{
+      applyPreset("unstable");
+      addEvent("ENVIRONMENT",
+        "Unstable model preset selected");
+    },
+    blackout,
+    ()=>{
+      applyPreset("fiber");
+      addEvent("ENVIRONMENT",
+        "Stable model preset selected");
+    }
+  ];
+
+  steps[automaticStep%steps.length]();
+
+  automaticStep++;
+  nextAutomaticAt=state.elapsed+5000;
+}
+
+function updateUI(){
+
+  write("sent",state.sent);
+  write("delivered",state.delivered);
+  write("dropped",state.dropped);
+  write("inflight",pending.length);
+  write("migrations",state.migrations);
+  write("rejected",state.rejected);
+
+  write("connectivity",
+    state.online?"ONLINE":"BLACKOUT"
+  );
+
+  $("connectivity").style.color=
+    state.online?"var(--green)":"var(--red)";
+
+  write("session-reference",state.session);
+
+  write("active-path",
+    state.online?"PATH "+PATHS[state.path]:"UNAVAILABLE"
+  );
+
+  write("identity-state",state.identityState);
+
+  const remaining=state.online?0:
+    Math.max(0,Math.ceil(
+      (state.blackoutUntil-state.elapsed)/1000
+    ));
+
+  write("blackout-left",remaining+" s");
+
+  $("migrate").disabled=!state.online;
+  $("blackout").disabled=!state.online;
+  $("restore").disabled=state.online;
+}
+
+function resetLaboratory(){
+
+  sessionSerial=1;
+  eventSequence=0;
+  eventHistory=[];
+  timelineHistory=[];
+  pending=[];
+  particles=[];
+
+  state=newModelState();
+
+  nextMessageAt=0;
+  nextAutomaticAt=0;
+  automaticStep=0;
+
+  $("pause-toggle").setAttribute("aria-pressed","false");
+  $("auto-run").setAttribute("aria-pressed","false");
+  $("auto-run").classList.remove("active");
+
+  write("pause-toggle","Pause");
+  write("auto-run","Auto Scenario");
+
+  applyPreset("fiber");
+
+  addEvent("INITIALIZED",
+    "New synthetic laboratory model");
+
+  updateUI();
+}
+
+/* ==============================================
+   MODEL CONTROLS
+   ============================================== */
+
+const presets=Object.freeze({
+  fiber:{loss:0,latency:40,jitter:0},
+  mobile:{loss:8,latency:120,jitter:60},
+  satellite:{loss:5,latency:700,jitter:100},
+  unstable:{loss:35,latency:250,jitter:200},
+  severe:{loss:80,latency:450,jitter:350}
+});
+
+function refreshControls(){
+
+  write("loss-value",$("loss").value+"%");
+  write("latency-value",$("latency").value+" ms");
+  write("jitter-value",$("jitter").value+" ms");
+  write("blackout-value",$("blackout-duration").value+" s");
+  write("rate-value",$("rate").value+"/s");
+  write("volume-value",$("volume").value+"%");
+
+  applyVolume();
+}
+
+function applyPreset(name){
+
+  const preset=presets[name];
+  if(!preset)return;
+
+  $("loss").value=preset.loss;
+  $("latency").value=preset.latency;
+  $("jitter").value=preset.jitter;
+  $("preset").value=name;
+
+  refreshControls();
+}
+
+[
+  "loss","latency","jitter",
+  "blackout-duration","rate","volume"
+].forEach(id=>{
+
+  $(id).addEventListener("input",()=>{
+
+    if(["loss","latency","jitter"].includes(id)){
+      $("preset").value="custom";
+    }
+
+    refreshControls();
+  });
+});
+
+$("preset").addEventListener("change",event=>{
+  applyPreset(event.target.value);
+
+  if(event.target.value!=="custom"){
+    addEvent("ENVIRONMENT",
+      "Model preset: "+event.target.value
+    );
+  }
+});
+
+$("migrate").addEventListener("click",migrate);
+$("blackout").addEventListener("click",blackout);
+$("restore").addEventListener("click",restore);
+$("replay").addEventListener("click",replay);
+$("authority").addEventListener("click",authority);
+$("new-session").addEventListener("click",newSession);
+
+$("pause-toggle").addEventListener("click",()=>{
+  setPaused(!state.paused);
+});
+
+$("auto-run").addEventListener("click",()=>{
+  setAutomatic(!state.automatic);
+});
+
+$("reset").addEventListener("click",resetLaboratory);
+
+$("clear-log").addEventListener("click",()=>{
+  eventHistory=[];
+  timelineHistory=[];
+  renderLog();
+  renderTimeline();
+});
+
+$("fullscreen").addEventListener("click",async()=>{
+
+  try{
+
+    if(document.fullscreenElement){
+      await document.exitFullscreen();
+    }else if($("laboratory").requestFullscreen){
+      await $("laboratory").requestFullscreen();
+    }else{
+      write("fullscreen","Unavailable");
+    }
+
+  }catch(error){
+    write("fullscreen","Unavailable");
+  }
+});
+
+document.addEventListener("fullscreenchange",()=>{
+  write("fullscreen",
+    document.fullscreenElement?
+    "Exit Fullscreen":"Fullscreen"
+  );
+});
+
+/* ==============================================
+   SYNTHETIC MODEL EXPORT
+   Explicitly not qualification evidence.
+   ============================================== */
+
+$("export-model").addEventListener("click",()=>{
+
+  const accountingValid=
+    state.sent===
+    state.delivered+state.dropped+pending.length;
+
+  const report={
+    schema:"vrp-public-conceptual-model-v1",
+    classification:"SYNTHETIC_BROWSER_MODEL",
+    generatedAt:new Date().toISOString(),
+    protectedRuntimeExecuted:false,
+    realProtocolTrafficGenerated:false,
+    runtimeVerdict:"NOT_MEASURED",
+    sessionContinuity:"NOT_PROVEN",
+    authorityIntegrity:"NOT_MEASURED",
+    securityQualification:"NOT_PERFORMED",
+    parameters:readControls(),
+    model:{
+      ...state,
+      pending:pending.length,
+      accountingValid
+    },
+    eventHistoryLimit:LIMITS.events,
+    eventHistory,
+    limitation:
+      "Synthetic local model only. Not VRP runtime evidence."
+  };
+
+  const blob=new Blob(
+    [JSON.stringify(report,null,2)],
+    {type:"application/json"}
+  );
+
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+
+  link.href=url;
+  link.download="vrp-conceptual-model-report.json";
+
+  document.body.append(link);
+  link.click();
+  link.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+
+/* ==============================================
+   CANVAS VISUALIZATION
+   ============================================== */
+
+const canvas=$("network");
+const ctx=canvas.getContext("2d");
+
+let width=0;
+let height=0;
+let ratio=1;
+
+function resizeNetwork(){
+
+  const rect=canvas.getBoundingClientRect();
+
+  width=Math.max(1,rect.width);
+  height=Math.max(1,rect.height);
+  ratio=Math.min(window.devicePixelRatio||1,2);
+
+  canvas.width=Math.round(width*ratio);
+  canvas.height=Math.round(height*ratio);
+
+  if(ctx){
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+  }
+}
+
+function pointOnPath(index,t){
+
+  const left=width*.10;
+  const right=width*.90;
+  const middle=height*.50;
+
+  const offsets=[
+    -height*.29,
+    -height*.12,
+    height*.12,
+    height*.29
+  ];
+
+  return {
+    x:left+(right-left)*t,
+    y:middle+Math.sin(Math.PI*t)*offsets[index]
+  };
+}
+
+function drawPath(index,active){
+
+  ctx.beginPath();
+
+  for(let i=0;i<=80;i++){
+
+    const point=pointOnPath(index,i/80);
+
+    if(i===0)ctx.moveTo(point.x,point.y);
+    else ctx.lineTo(point.x,point.y);
+  }
+
+  ctx.lineWidth=active?2.5:1.2;
+
+  ctx.strokeStyle=!state.online
+    ?"rgba(255,102,126,.25)"
+    :active
+      ?"rgba(85,255,192,.85)"
+      :"rgba(98,232,255,.18)";
+
+  ctx.setLineDash(active&&state.online?[]:[5,8]);
+
+  ctx.shadowBlur=active&&state.online?12:0;
+  ctx.shadowColor="#55ffc0";
+
+  ctx.stroke();
+
+  ctx.shadowBlur=0;
+  ctx.setLineDash([]);
+
+  const label=pointOnPath(index,.5);
+
+  ctx.fillStyle=active&&state.online
+    ?"#55ffc0":"#658397";
+
+  ctx.font="10px Consolas, monospace";
+  ctx.textAlign="center";
+
+  ctx.fillText(
+    "PATH "+PATHS[index],
+    label.x,label.y-9
+  );
+}
+
+function drawEndpoint(x,y,label){
+
+  ctx.beginPath();
+  ctx.arc(x,y,13,0,Math.PI*2);
+  ctx.fillStyle="#102536";
+  ctx.fill();
+
+  ctx.lineWidth=1.5;
+  ctx.strokeStyle="#62e8ff";
+  ctx.stroke();
+
+  ctx.fillStyle="#62e8ff";
+  ctx.beginPath();
+  ctx.arc(x,y,4,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.font="10px Consolas, monospace";
+  ctx.textAlign="center";
+  ctx.fillStyle="#a5c4d5";
+
+  ctx.fillText(label,x,y+30);
+}
+
+function drawReactor(){
+
+  const x=width*.5;
+  const y=height*.5;
+
+  const radius=Math.min(
+    width*.105,height*.14,62
+  );
+
+  const motion=reducedMotion.matches?0:
+    state.elapsed/1000;
+
+  const color=state.online
+    ?"#55ffc0":"#ffc675";
+
+  const glow=ctx.createRadialGradient(
+    x,y,0,x,y,radius*2.2
+  );
+
+  glow.addColorStop(0,
+    state.online?
+    "rgba(85,255,192,.20)":
+    "rgba(255,198,117,.18)"
+  );
+
+  glow.addColorStop(1,"rgba(0,0,0,0)");
+
+  ctx.fillStyle=glow;
+  ctx.fillRect(
+    x-radius*2.2,y-radius*2.2,
+    radius*4.4,radius*4.4
+  );
+
+  ctx.beginPath();
+  ctx.arc(x,y,radius,0,Math.PI*2);
+  ctx.fillStyle="#081c29";
+  ctx.fill();
+
+  ctx.lineWidth=2;
+  ctx.strokeStyle=color;
+  ctx.shadowBlur=15;
+  ctx.shadowColor=color;
+  ctx.stroke();
+  ctx.shadowBlur=0;
+
+  for(let ring=0;ring<3;ring++){
+
+    const ringRadius=radius+10+ring*8;
+
+    ctx.beginPath();
+
+    const angle=motion*(ring%2===0?.45:-.3)+ring;
+
+    ctx.arc(
+      x,y,ringRadius,
+      angle,angle+Math.PI*1.35
+    );
+
+    ctx.strokeStyle=
+      "rgba(98,232,255,"+(.4-ring*.09)+")";
+
+    ctx.lineWidth=1;
+    ctx.stroke();
+  }
+
+  ctx.fillStyle=color;
+  ctx.textAlign="center";
+
+  ctx.font="bold "+Math.max(9,radius*.21)+"px Arial";
+
+  ctx.fillText("LOGICAL",x,y-8);
+  ctx.fillText("SESSION",x,y+8);
+
+  ctx.font="9px Consolas, monospace";
+  ctx.fillStyle="#a9c5d5";
+
+  ctx.fillText(
+    state.online?"MODEL":"MODEL RETAINED",
+    x,y+24
+  );
+}
+
+function drawNetwork(){
+
+  if(!ctx||!width||!height)return;
+
+  ctx.clearRect(0,0,width,height);
+
+  ctx.strokeStyle="rgba(98,232,255,.045)";
+  ctx.lineWidth=1;
+
+  for(let x=0;x<width;x+=30){
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,height);
+    ctx.stroke();
+  }
+
+  for(let y=0;y<height;y+=30){
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(width,y);
+    ctx.stroke();
+  }
+
+  PATHS.forEach((path,index)=>{
+    drawPath(index,state.online&&state.path===index);
+  });
+
+  if(!reducedMotion.matches&&state.online){
+
+    particles=particles.filter(particle=>{
+
+      const progress=
+        (state.elapsed-particle.created)/
+        particle.duration;
+
+      if(progress>=1)return false;
+
+      const point=pointOnPath(
+        particle.path,clamp(progress,0,1)
+      );
+
+      ctx.beginPath();
+      ctx.arc(point.x,point.y,3,0,Math.PI*2);
+
+      ctx.fillStyle="#e1fff5";
+      ctx.shadowBlur=12;
+      ctx.shadowColor="#55ffc0";
+      ctx.fill();
+      ctx.shadowBlur=0;
+
+      return true;
+    });
+
+  }else if(reducedMotion.matches){
+    particles=[];
+  }
+
+  drawEndpoint(width*.10,height*.50,"CLIENT");
+  drawEndpoint(width*.90,height*.50,"PEER");
+
+  drawReactor();
+
+  ctx.textAlign="center";
+  ctx.font="bold 11px Consolas, monospace";
+
+  ctx.fillStyle=state.online
+    ?"#55ffc0":"#ff667e";
+
+  ctx.fillText(
+    state.online?
+    "MODEL CONNECTIVITY AVAILABLE":
+    "MODEL NETWORK BLACKOUT",
+    width*.5,height-25
+  );
+}
+
+/* ==============================================
+   BACKGROUND STAR FIELD
+   Decorative only.
+   ============================================== */
+
+const space=$("space");
+const sky=space.getContext("2d");
+
+let skyWidth=0;
+let skyHeight=0;
+let stars=[];
+
+function resizeSky(){
+
+  skyWidth=window.innerWidth;
+  skyHeight=window.innerHeight;
+
+  const pixelRatio=Math.min(
+    window.devicePixelRatio||1,2
+  );
+
+  space.width=Math.round(skyWidth*pixelRatio);
+  space.height=Math.round(skyHeight*pixelRatio);
+
+  if(sky){
+    sky.setTransform(
+      pixelRatio,0,0,pixelRatio,0,0
+    );
+  }
+
+  stars=Array.from({length:85},()=>({
+    x:Math.random()*skyWidth,
+    y:Math.random()*skyHeight,
+    size:.4+Math.random()*1.5,
+    speed:2+Math.random()*9,
+    alpha:.15+Math.random()*.4
+  }));
+}
+
+function drawSky(delta){
+
+  if(!sky)return;
+
+  sky.clearRect(0,0,skyWidth,skyHeight);
+
+  for(const star of stars){
+
+    if(!reducedMotion.matches){
+      star.y+=star.speed*delta/1000;
+
+      if(star.y>skyHeight){
+        star.y=0;
+        star.x=Math.random()*skyWidth;
+      }
+    }
+
+    sky.fillStyle=
+      "rgba(125,205,235,"+star.alpha+")";
+
+    sky.beginPath();
+    sky.arc(star.x,star.y,star.size,0,Math.PI*2);
+    sky.fill();
+  }
+}
+
+/* ==============================================
+   BOUNDED MODEL CLOCK
+   No catch-up bursts after background suspension.
+   ============================================== */
+
+let previousFrame=performance.now();
+let lastUI=0;
+let lastSky=0;
+
+function frame(now){
+
+  const delta=clamp(now-previousFrame,0,100);
+  previousFrame=now;
+
+  if(!document.hidden){
+
+    if(!state.paused){
+
+      state.elapsed+=delta;
+
+      if(!state.online&&
+         state.elapsed>=state.blackoutUntil){
+
+        restore();
       }
 
-      function resetConsole() {
-        consoleEl.textContent =
-"> VRP: Veil Routing Protocol Connecting..\n> VRP: Processing...";
+      runAutomatic();
+
+      if(state.elapsed>=nextMessageAt){
+
+        sendModelMessage();
+
+        nextMessageAt=
+          state.elapsed+1000/readControls().rate;
       }
 
-      function setBehavior(text) {
-        behaviorEl.textContent = text;
-      }
+      completeMessages();
+    }
 
-      function setTransport(text) {
-        transportEl.textContent = text;
-      }
+    if(now-lastUI>=150){
+      updateUI();
+      lastUI=now;
+    }
 
-      function startDemo() {
-        if (running) return;
-        running = true;
-        step = 0;
-        resetConsole();
-        appendLine("> VRP: Starting jump sequence...");
-        setBehavior("warming up");
-        setTransport("adaptive");
+    drawNetwork();
 
-        intervalId = setInterval(function() {
-          if (step < lines.length) {
-            appendLine(lines[step]);
+    if(now-lastSky>=50){
+      drawSky(delta);
+      lastSky=now;
+    }
+  }
 
-            if (step === 4) setBehavior("stable");
-            if (step === 6) setBehavior("observed");
-            if (step === 7) setTransport("udp -> tcp");
-            if (step === 8) setTransport("tcp -> udp");
-            if (step === 10) setBehavior("stable");
+  requestAnimationFrame(frame);
+}
 
-            step++;
-          } else {
-            appendLine("> VRP: Jump sequence complete.");
-            setBehavior("stable");
-            setTransport("adaptive");
-            clearInterval(intervalId);
-            running = false;
-          }
-        }, 550);
-      }
+document.addEventListener("visibilitychange",()=>{
 
-      function openDevConsole() {
-        appendLine("");
-        appendLine("> USER: Open dev console.");
-        appendLine("> VRP: Dev console already active on this surface.");
-      }
+  previousFrame=performance.now();
+  applyVolume();
 
-      startBtn.addEventListener("click", startDemo);
-      devBtn.addEventListener("click", openDevConsole);
-    })();
+  if(!document.hidden){
+    updateUI();
+    updateCommercial();
+  }
+});
 
-    (function() {
-      var nodeMapEl = document.getElementById("vrp-node-map");
-      var entropyEl = document.getElementById("vrp-entropy");
-      var packetsEl = document.getElementById("vrp-packets");
+window.addEventListener("resize",()=>{
+  resizeNetwork();
+  resizeSky();
+});
 
-      if (!nodeMapEl || !entropyEl || !packetsEl) return;
+if(typeof ResizeObserver!=="undefined"){
+  const observer=new ResizeObserver(resizeNetwork);
+  observer.observe(canvas);
+}
 
-      var nodes = [
-        { name: "Node A", state: "online" },
-        { name: "Node B", state: "rotating" },
-        { name: "Node C", state: "sealed" },
-        { name: "Node D", state: "offline" },
-        { name: "Node E", state: "probing" }
-      ];
+/* ==============================================
+   PUBLISHED COMMERCIAL SCHEDULE
+   Informational only. UTC boundaries.
+   ============================================== */
 
-      var entropy = 72;
-      var direction = 1;
-      var packetPos = 3;
+const schedule=Object.freeze([
+  Object.freeze({
+    start:Date.UTC(2026,9,28),
+    end:Date.UTC(2027,3,1),
+    price:25000,
+    next:50000
+  }),
+  Object.freeze({
+    start:Date.UTC(2027,3,1),
+    end:Date.UTC(2027,6,1),
+    price:50000,
+    next:75000
+  }),
+  Object.freeze({
+    start:Date.UTC(2027,6,1),
+    end:Date.UTC(2027,9,1),
+    price:75000,
+    next:100000
+  }),
+  Object.freeze({
+    start:Date.UTC(2027,9,1),
+    end:Date.UTC(2028,0,1),
+    price:100000,
+    next:null
+  })
+]);
 
-      function renderNodeMap() {
-        var out = "[vrp] node-map:\n";
-        for (var i = 0; i < nodes.length; i++) {
-          var n = nodes[i];
-          var symbol = "●";
-          if (n.state === "offline") symbol = "○";
-          if (n.state === "rotating") symbol = "◐";
-          if (n.state === "sealed") symbol = "◆";
-          if (n.state === "probing") symbol = "◌";
-          out += n.name + " ".repeat(8 - n.name.length) + " " + symbol + "  " + n.state + "\n";
-        }
-        nodeMapEl.textContent = out;
-      }
+function findPhase(time){
+  return schedule.find(phase=>
+    time>=phase.start&&time<phase.end
+  )||null;
+}
 
-      function renderEntropy() {
-        var barLength = 20;
-        var filled = Math.round((entropy / 100) * barLength);
-        var bar = "";
-        for (var i = 0; i < barLength; i++) {
-          bar += i < filled ? "#" : ".";
-        }
+function verifySchedule(){
 
-        var state = "stable";
-        if (entropy > 85) state = "storm";
-        else if (entropy < 65) state = "low";
+  const cases=[
+    [Date.UTC(2026,9,28)-1,null],
+    [Date.UTC(2026,9,28),25000],
+    [Date.UTC(2027,3,1)-1,25000],
+    [Date.UTC(2027,3,1),50000],
+    [Date.UTC(2027,6,1)-1,50000],
+    [Date.UTC(2027,6,1),75000],
+    [Date.UTC(2027,9,1)-1,75000],
+    [Date.UTC(2027,9,1),100000],
+    [Date.UTC(2028,0,1)-1,100000],
+    [Date.UTC(2028,0,1),null]
+  ];
 
-        entropyEl.textContent =
-"Entropy: " + bar + " " + entropy + "%\nState:   " + state;
-      }
+  return cases.every(([time,expected])=>{
+    const phase=findPhase(time);
+    return(phase?phase.price:null)===expected;
+  })&&schedule.every((phase,index)=>{
 
-      function renderPackets() {
-        var width = 30;
-        var line = [];
-        for (var i = 0; i < width; i++) line.push(".");
-        if (packetPos >= 0 && packetPos < width) {
-          line[packetPos] = "O";
-        }
-        packetsEl.textContent =
-"[vrp] packets:\n|" + line.join("") + "|";
-      }
+    if(phase.end<=phase.start)return false;
 
-      function tick() {
-        var idx = Math.floor(Math.random() * nodes.length);
-        var states = ["online", "rotating", "sealed", "offline", "probing"];
-        nodes[idx].state = states[Math.floor(Math.random() * states.length)];
+    if(index===schedule.length-1){
+      return phase.next===null;
+    }
 
-        entropy += direction * (Math.random() * 2.2);
-        if (entropy > 92) direction = -1;
-        if (entropy < 64) direction = 1;
-        entropy = Math.round(entropy);
+    const next=schedule[index+1];
 
-        packetPos += 1;
-        if (packetPos >= 30) packetPos = 0;
+    return phase.end===next.start&&
+      phase.next===next.price&&
+      next.price-phase.price===25000;
+  });
+}
 
-        renderNodeMap();
-        renderEntropy();
-        renderPackets();
-      }
+const scheduleValid=verifySchedule();
 
-      renderNodeMap();
-      renderEntropy();
-      renderPackets();
-      setInterval(tick, 700);
-    })();
+const euro=amount=>new Intl.NumberFormat("en-IE",{
+  style:"currency",
+  currency:"EUR",
+  maximumFractionDigits:0
+}).format(amount);
 
-    (function() {
-      var el = document.getElementById("vrp-behavior-diagram");
-      if (!el) return;
+function updateCommercial(){
 
-      var pulseLevel = 3;
-      var rotationState = "idle";
-      var observers = 0;
-      var rotationStates = ["idle", "warming", "rotating", "cooldown"];
+  const now=Date.now();
+  const phase=scheduleValid?findPhase(now):null;
 
-      function render() {
-        var max = 10;
-        var filled = "";
-        for (var i = 0; i < max; i++) {
-          filled += i < pulseLevel ? "#" : ".";
-        }
-        el.textContent =
-"[vrp] behavior:\n" +
-"pulse:     " + filled + "\n" +
-"rotation:  " + rotationState + "\n" +
-"observers: " + observers;
-      }
+  write("year",new Date(now).getUTCFullYear());
 
-      function tick() {
-        var delta = Math.random() > 0.5 ? 1 : -1;
-        pulseLevel = Math.min(10, Math.max(1, pulseLevel + delta));
+  let remaining=0;
 
-        rotationState = rotationStates[Math.floor(Math.random() * rotationStates.length)];
+  if(!phase){
 
-        observers = Math.floor(Math.random() * 22);
+    write("commercial-price","Contact for terms");
 
-        render();
-      }
+    write("commercial-period",
+      !scheduleValid?
+      "Schedule verification unavailable":
+      "No active published pricing window"
+    );
 
-      render();
-      setInterval(tick, 800);
-    })();
+    write("commercial-next",
+      "Refer to the official Enterprise Portal."
+    );
 
-    (function() {
-      var wrapper = document.getElementById("vrp-console-wrapper");
-      var openBtn = document.getElementById("open-vrp-console");
-      var overlay = document.getElementById("vrp-console-overlay");
-      var output = document.getElementById("vrp-console-output");
-      var input = document.getElementById("vrp-console-input");
+  }else{
 
-      if (!wrapper || !openBtn || !overlay || !output || !input) return;
+    remaining=Math.max(0,phase.end-now);
 
-      var currentMode = "normal";
-
-      function print(text) {
-        output.textContent += "\n" + text;
-        output.scrollTop = output.scrollHeight;
-      }
-
-      function setMode(mode) {
-        currentMode = mode;
-        print("[vrp] mode set to " + mode + ".");
-        if (mode === "stealth") {
-          print("[vrp] pulse reduced. visibility minimized.");
-        } else if (mode === "aggressive") {
-          print("[vrp] rotation frequency increased. jumps intensified.");
-        } else if (mode === "storm") {
-          print("[vrp] mutation storm initiated. entropy rising.");
-        } else if (mode === "ritual") {
-          print("[vrp] ritual acknowledged. organism listening in silence.");
-        }
-      }
-
-      var commands = {
-        "help": function() {
-          print("[vrp] available commands:");
-          print("  help                show this list");
-          print("  rotate              rotate transport");
-          print("  pulse               show pulse status");
-          print("  observers           show observer count");
-          print("  status              show current mode and state");
-          print("  mode stealth        enter stealth mode");
-          print("  mode aggressive     enter aggressive mode");
-          print("  mode storm          enter mutation storm");
-          print("  ritual              enter ritual mode");
-          print("  awaken watcher      wake watcher entity");
-          print("  summon pulse        wake pulse engine");
-          print("  what is vrp         short description of vrp");
-          print("  ls                  list virtual vrp paths");
-          print("  clear               clear console");
-        },
-        "rotate": function() {
-          print("[vrp] rotation acknowledged...");
-          print("[vrp] udp -> tcp -> udp.");
-        },
-        "pulse": function() {
-          var entropy = currentMode === "storm" ? 93 : currentMode === "aggressive" ? 84 : currentMode === "stealth" ? 68 : 73;
-          print("[vrp] pulse stable. entropy: " + entropy + "%.");
-        },
-        "observers": function() {
-          var count = currentMode === "stealth" ? 3 : currentMode === "storm" ? 21 : 14;
-          print("[vrp] " + count + " observers detected. pattern adapting.");
-        },
-        "status": function() {
-          print("[vrp] mode: " + currentMode + ".");
-          print("[vrp] core: online. behavior: stable under observation.");
-        },
-        "mode stealth": function() { setMode("stealth"); },
-        "mode aggressive": function() { setMode("aggressive"); },
-        "mode storm": function() { setMode("storm"); },
-        "ritual": function() { setMode("ritual"); },
-        "awaken watcher": function() {
-          print("[vrp] watcher awakened. perimeter expanded.");
-        },
-        "summon pulse": function() {
-          print("[vrp] pulse engine summoned. rotation window widened.");
-        },
-        "what is vrp": function() {
-          print("[vrp] VRP is a behavioral communication organism.");
-          print("[vrp] it treats routing, encryption and transport as a living system.");
-        },
-        "ls": function() {
-          print("[vrp] /core");
-          print("[vrp] /behavior");
-          print("[vrp] /transport");
-          print("[vrp] /mutations");
-          print("[vrp] /observers");
-        },
-        "clear": function() {
-          output.textContent = "[vrp] console cleared.";
-        }
-      };
-
-      function handleCommand(raw) {
-        var cmd = raw.trim();
-        var lower = cmd.toLowerCase();
-        if (!cmd) return;
-
-        print("vrp> " + cmd);
-
-        if (commands[lower]) {
-          commands[lower]();
-        } else if (lower.indexOf("mode ") === 0) {
-          print("[vrp] unknown mode. available: stealth, aggressive, storm, ritual.");
-        } else if (lower.indexOf("ip") !== -1) {
-          print("[vrp] ip rotation is handled by the organism. this surface is a demo only.");
-        } else if (lower.indexOf("hello") !== -1 || lower.indexOf("hi") !== -1) {
-          print("[vrp] acknowledged. organism is listening.");
-        } else if (lower.indexOf("cat ") === 0 || lower.indexOf("open ") === 0) {
-          print("[vrp] virtual file system only. nothing to read here yet.");
-        } else {
-          print("[vrp] unknown command. type \"help\" for list.");
-        }
-      }
-
-      openBtn.addEventListener("click", function() {
-        wrapper.style.display = "block";
-        input.focus();
+    const endDate=new Date(phase.end-1)
+      .toLocaleDateString("en-GB",{
+        day:"numeric",
+        month:"long",
+        year:"numeric",
+        timeZone:"UTC"
       });
 
-      overlay.addEventListener("click", function() {
-        wrapper.style.display = "none";
-      });
+    write("commercial-price",euro(phase.price));
+    write("commercial-period","Through "+endDate);
 
-      input.addEventListener("keydown", function(e) {
-        if (e.key === "Enter") {
-          var value = input.value;
-          input.value = "";
-          handleCommand(value);
-        }
-      });
-    })();
+    write("commercial-next",
+      phase.next===null?
+      "2028 pricing has not been announced.":
+      "Next published entry price: "+euro(phase.next)
+    );
+  }
 
-    (function() {
-      var btnContract = document.getElementById("btn-contract");
-      var btnAuthor = document.getElementById("btn-author");
-      var btnProtocol = document.getElementById("btn-protocol");
-      var btnThanks = document.getElementById("btn-thanks");
+  const seconds=Math.floor(remaining/1000);
 
-      var contractModal = document.getElementById("contract-modal");
-      var authorModal = document.getElementById("author-modal");
-      var protocolModal = document.getElementById("protocol-modal");
-      var thanksModal = document.getElementById("thanks-modal");
+  write("days",String(
+    Math.floor(seconds/86400)
+  ).padStart(3,"0"));
 
-      function openModal(modal) {
-        if (modal) modal.style.display = "flex";
-      }
+  write("hours",String(
+    Math.floor(seconds%86400/3600)
+  ).padStart(2,"0"));
 
-      function closeModal(modal) {
-        if (modal) modal.style.display = "none";
-      }
+  write("minutes",String(
+    Math.floor(seconds%3600/60)
+  ).padStart(2,"0"));
 
-      if (btnContract) btnContract.addEventListener("click", function() { openModal(contractModal); });
-      if (btnAuthor) btnAuthor.addEventListener("click", function() { openModal(authorModal); });
-      if (btnProtocol) btnProtocol.addEventListener("click", function() { openModal(protocolModal); });
-      if (btnThanks) btnThanks.addEventListener("click", function() { openModal(thanksModal); });
+  write("seconds",String(
+    seconds%60
+  ).padStart(2,"0"));
+}
 
-      var closeButtons = document.querySelectorAll(".modal-close");
-      for (var i = 0; i < closeButtons.length; i++) {
-        closeButtons[i].addEventListener("click", function() {
-          var id = this.getAttribute("data-close");
-          var m = document.getElementById(id);
-          closeModal(m);
-        });
-      }
+/* ==============================================
+   INITIALIZATION
+   ============================================== */
 
-      function attachOverlayClose(modal) {
-        if (!modal) return;
-        modal.addEventListener("click", function(e) {
-          if (e.target === modal) {
-            closeModal(modal);
-          }
-        });
-      }
+resizeNetwork();
+resizeSky();
 
-      attachOverlayClose(contractModal);
-      attachOverlayClose(authorModal);
-      attachOverlayClose(protocolModal);
-      attachOverlayClose(thanksModal);
-    })();
+refreshControls();
+applyPreset("fiber");
+soundUI();
 
-    (function() {
-      var lastMove = Date.now();
-      var whisperCooldown = false;
+addEvent("INITIALIZED",
+  "Public conceptual laboratory ready"
+);
 
-      document.addEventListener("mousemove", function() {
-        lastMove = Date.now();
-        if (!whisperCooldown) {
-          whisperCooldown = true;
-          setTimeout(function() { whisperCooldown = false; }, 3000);
+addEvent("BOUNDARY",
+  "Protected VRP runtime not executed"
+);
 
-          var consoleEl = document.getElementById("console");
-          if (consoleEl) {
-            consoleEl.textContent += "\n[vrp] entropy spike detected. adjusting pulse...";
-            consoleEl.scrollTop = consoleEl.scrollHeight;
-          }
-        }
-      });
+updateUI();
+updateCommercial();
 
-      setInterval(function() {
-        var consoleEl = document.getElementById("console");
-        if (!consoleEl) return;
+setInterval(updateCommercial,1000);
 
-        var msgs = [
-          "[vrp] silent watcher connected.",
-          "[vrp] mutation event detected.",
-          "[vrp] entropy drift observed.",
-          "[vrp] background rotation active.",
-          "[vrp] observer ping received."
-        ];
+requestAnimationFrame(frame);
 
-        var msg = msgs[Math.floor(Math.random() * msgs.length)];
-        consoleEl.textContent += "\n" + msg;
-        consoleEl.scrollTop = consoleEl.scrollHeight;
+console.info(
+  "VRP_PUBLIC_CONCEPTUAL_MODEL=INITIALIZED"
+);
 
-      }, 15000);
-    })();
+console.info(
+  "VRP_PROTECTED_RUNTIME_EXECUTED=NO"
+);
 
-    // ===== VRP DEEP OBSERVER ENGINE =====
-    (function() {
-      var lastMoveTime = Date.now();
-      var lastScrollTime = Date.now();
-      var lastInteractionTime = Date.now();
-      var deepObserverScore = 0;
-      var hasShownDeepObserver = false;
-      var hasShownReturn = false;
+console.info(
+  "VRP_RUNTIME_VERDICT=NOT_MEASURED"
+);
 
-      var consoleEl = document.getElementById("console");
-      var behaviorDiagram = document.getElementById("vrp-behavior-diagram");
+console.info(
+  "VRP_PRICING_CONFIGURATION_CHECK="+
+  (scheduleValid?"PASS":"FAIL")
+);
 
-      function logToConsole(msg) {
-        if (!consoleEl) return;
-        consoleEl.textContent += "\n" + msg;
-        consoleEl.scrollTop = consoleEl.scrollHeight;
-      }
+</script>
 
-      function boostBehaviorPulse() {
-        if (!behaviorDiagram) return;
-        behaviorDiagram.textContent += "\n[vrp] deep observer pattern detected. pulse modulation active.";
-      }
+<noscript>
+<div class="container boundary">
+JavaScript is disabled. Public documentation and external
+engineering resources remain accessible.
+The conceptual laboratory, sound engine and live commercial
+countdown require JavaScript.
+</div>
+</noscript>
 
-      try {
-        var visits = parseInt(localStorage.getItem("vrp_visits") || "0", 10);
-        visits++;
-        localStorage.setItem("vrp_visits", String(visits));
-
-        if (visits > 1 && !hasShownReturn) {
-          hasShownReturn = true;
-          setTimeout(function() {
-            logToConsole("[vrp] returning observer detected. memory updated.");
-          }, 4000);
-        }
-      } catch (e) {}
-
-      document.addEventListener("mousemove", function() {
-        lastMoveTime = Date.now();
-        lastInteractionTime = Date.now();
-      });
-
-      document.addEventListener("scroll", function() {
-        lastScrollTime = Date.now();
-        lastInteractionTime = Date.now();
-      });
-
-      document.addEventListener("click", function() {
-        lastInteractionTime = Date.now();
-      });
-
-      setInterval(function() {
-        var now = Date.now();
-        var idleSince = now - lastInteractionTime;
-        var noScrollSince = now - lastScrollTime;
-
-        if (idleSince > 6000 && noScrollSince > 6000) {
-          deepObserverScore += 2;
-        } else if (idleSince > 3000) {
-          deepObserverScore += 1;
-        } else {
-          deepObserverScore = Math.max(0, deepObserverScore - 1);
-        }
-
-        if (deepObserverScore >= 8 && !hasShownDeepObserver) {
-          hasShownDeepObserver = true;
-          logToConsole("[vrp] deep observer identified. adjusting perimeter.");
-          boostBehaviorPulse();
-        }
-
-      }, 2000);
-    })();
-
-    // ===== VRP WATCHER AWAKENS + GHOST CURSOR =====
-    (function() {
-      var body = document.body;
-      var consoleEl = document.getElementById("console");
-
-      function log(msg) {
-        if (!consoleEl) return;
-        consoleEl.textContent += "\n" + msg;
-        consoleEl.scrollTop = consoleEl.scrollHeight;
-      }
-
-      var lastX = null;
-      var lastY = null;
-      var stillSince = Date.now();
-      var watcherTriggered = false;
-
-      document.addEventListener("mousemove", function(e) {
-        if (lastX === null && lastY === null) {
-          lastX = e.clientX;
-          lastY = e.clientY;
-          stillSince = Date.now();
-          return;
-        }
-
-        var dx = Math.abs(e.clientX - lastX);
-        var dy = Math.abs(e.clientY - lastY);
-
-        if (dx < 2 && dy < 2) {
-        } else {
-          lastX = e.clientX;
-          lastY = e.clientY;
-          stillSince = Date.now();
-          watcherTriggered = false;
-          body.style.boxShadow = "none";
-        }
-      });
-
-      setInterval(function() {
-        var now = Date.now();
-        if (!watcherTriggered && now - stillSince > 4000) {
-          watcherTriggered = true;
-          body.style.boxShadow = "0 0 40px rgba(79,209,197,0.6)";
-          setTimeout(function() {
-            body.style.boxShadow = "none";
-          }, 1200);
-          log("[vrp] watcher: presence detected. adjusting perimeter.");
-        }
-      }, 800);
-
-      var lastMove = Date.now();
-      document.addEventListener("mousemove", function() {
-        lastMove = Date.now();
-        body.style.cursor = "default";
-      });
-
-      setInterval(function() {
-        var now = Date.now();
-        if (now - lastMove > 12000) {
-          body.style.cursor = "none";
-          body.style.transform = "translate(0,0)";
-          setTimeout(function() { body.style.transform = "translate(1px,0)"; }, 80);
-          setTimeout(function() { body.style.transform = "translate(-1px,0)"; }, 160);
-          setTimeout(function() { body.style.transform = "translate(0,0)"; }, 240);
-          setTimeout(function() { body.style.cursor = "default"; }, 260);
-
-          log("[vrp] idle pattern detected. probing user presence...");
-          lastMove = Date.now();
-        }
-      }, 2000);
-    })();
-
-    // ===== VRP VITALIJUS MODE (SECRET COMMAND) =====
-    (function() {
-      var output = document.getElementById("vrp-console-output");
-      var input = document.getElementById("vrp-console-input");
-      if (!output || !input) return;
-
-      var vitalijusMode = false;
-
-      function print(msg) {
-        output.textContent += "\n" + msg;
-        output.scrollTop = output.scrollHeight;
-      }
-
-      input.addEventListener("keydown", function(e) {
-        if (e.key === "Enter") {
-          var value = (input.value || "").trim().toLowerCase();
-          if (value === "vitalijus") {
-            setTimeout(function() {
-              vitalijusMode = true;
-              print("[vrp] architect detected.");
-              print("[vrp] elevating privileges. organism pulse increased.");
-              document.body.style.animationDuration = "4s";
-            }, 50);
-          }
-        }
-      });
-
-      setInterval(function() {
-        if (!vitalijusMode) return;
-        var msgs = [
-          "[vrp] architect presence confirmed.",
-          "[vrp] mutation window widened.",
-          "[vrp] internal logs exposed to architect.",
-          "[vrp] observer lattice reconfigured."
-        ];
-        print(msgs[Math.floor(Math.random() * msgs.length)]);
-      }, 20000);
-    })();
-
-    // ===== VRP LORE UNLOCKS + OBSERVER MEMORY =====
-    (function() {
-      var consoleEl = document.getElementById("console");
-      var behaviorDiagram = document.getElementById("vrp-behavior-diagram");
-
-      function log(msg) {
-        if (!consoleEl) return;
-        consoleEl.textContent += "\n" + msg;
-        consoleEl.scrollTop = consoleEl.scrollHeight;
-      }
-
-      var observerCount = 0;
-      try {
-        observerCount = parseInt(localStorage.getItem("vrp_observers") || "0", 10);
-        observerCount++;
-        localStorage.setItem("vrp_observers", String(observerCount));
-      } catch (e) {
-        observerCount = 1;
-      }
-
-      setTimeout(function() {
-        log("[vrp] observer lattice updated. total local observations: " + observerCount + ".");
-      }, 5000);
-
-      document.addEventListener("selectionchange", function() {
-        var sel = window.getSelection ? String(window.getSelection()) : "";
-        if (!sel || sel.length < 8) return;
-
-        if (Math.random() < 0.08) {
-          log("[vrp] user focus spike detected. lore fragment unlocked.");
-          if (behaviorDiagram) {
-            behaviorDiagram.textContent += "\n[vrp] lore: the protocol was not built. it emerged.";
-          }
-        }
-      });
-
-      setInterval(function() {
-        if (Math.random() < 0.25) return;
-
-        var msgs = [
-          "[vrp] silent watcher present beyond visible metrics.",
-          "[vrp] mutation log extended in private space.",
-          "[vrp] entropy and curiosity remain correlated.",
-          "[vrp] some observers never reveal themselves."
-        ];
-        log(msgs[Math.floor(Math.random() * msgs.length)]);
-      }, 26000);
-    })();
-  </script>
 </body>
 </html>
