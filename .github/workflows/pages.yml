@@ -1,0 +1,73 @@
+name: Deploy VRP public website
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - index.html
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: vrp-public-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout public website
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Prepare isolated public artifact
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          test -f index.html
+          test ! -L index.html
+
+          grep -Fq 'jumpingvpn@proton.me' index.html
+          grep -Fq 'riabovasvitalijus@gmail.com' index.html
+
+          if grep -Fiq 'jumpingvpn@yahoo.com' index.html; then
+            exit 1
+          fi
+
+          mkdir public-site
+          cp -- index.html public-site/index.html
+
+          test "$(find public-site -type f | wc -l)" -eq 1
+
+          sha256sum public-site/index.html
+
+      - name: Upload public website artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public-site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy public website
+        id: deployment
+        uses: actions/deploy-pages@v4
